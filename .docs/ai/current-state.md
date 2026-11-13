@@ -1,9 +1,17 @@
 # Current State
 
 **Branch:** `main`
-**Updated:** 2026-11-09
+**Updated:** 2026-11-13
 
 ## Active work
+
+The approved Sol / Terra 6.1 / Luna routing change is tracked in
+`chezmoi-base-lgp`. Base owns the shared instructions and native agent
+definitions. `worker_hard` avoids the retired Terra filename still removed by
+both overlays; `worker_sol` is retained only for explicit owner requests.
+Verification and review evidence, source commit receipts, and the exact-target
+activation handoff belong to that issue. No live activation has run for this
+routing change; approval must name the exact command and targets.
 
 [BEADS-DEFAULT](roadmap.md#now) uses separate per-project personal/work stores.
 Codex review-policy source verification is tracked in `chezmoi-base-i2b` and

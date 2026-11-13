@@ -57,6 +57,9 @@ the current machine-role-specific policy in `dot_codex/AGENTS.md.tmpl`.
 This entry remains as historical rationale; current reviewer and model routing
 rules are authoritative.
 
+**Status (2026-11-13)**: The Terra exclusion and Luna-to-Sol escalation below
+are superseded by the Sol / Terra 6.1 / Luna routing decision below.
+
 Codex routing uses only Luna 6 and Sol 6.1. Luna implements and explores;
 `worker_sol` replaces `worker_terra` as the escalation after a failed Luna
 attempt, and `reviewer` runs Sol. Terra is never used, and Astra only when the
@@ -120,3 +123,27 @@ when Git confirms it is both ignored and untracked. Limit that exception to
 the project-root `.beads` directory; continue scanning tracked, staged, or
 unignored Beads files and all other ignored source files. Retain symlink
 rejection and full scanning when Git cannot establish the boundary.
+
+## [2026-11-13] Sol leads, Terra 6.1 implements hard tasks and reviews, Luna handles routine work
+
+**Decision**: Prefer GPT-6.1 Sol for orchestration and planning, preserving an
+explicitly selected conversation lead. Luna remains the routine worker and
+read-only explorer. GPT-6.1 Terra owns difficult implementation through
+`worker_hard` and independent read-only review through `reviewer`. Hard work
+can go directly to Terra; a failed Luna attempt is not a prerequisite. A fresh
+reviewer agent may use the same model as the implementer, but the implementing
+agent cannot provide its own independent review. `worker_sol` remains available
+only for explicit owner requests, rather than automatic escalation.
+
+**Rationale**: The owner prefers this division of work based on current use.
+The October Terra retirement concerned the older model and does not apply to
+GPT-6.1 Terra. `worker_hard` avoids reviving the retired `worker_terra` target
+that both overlays still remove. Model pins and routing live in base; the
+app-owned main-model configuration already selects Sol and is not edited.
+
+**Scope**: Both machine profiles receive the same native model routing. Their
+existing Ollama authorization and review requirements remain role-specific.
+Source validation and independent reviews precede commit. Live activation
+requires approval of the exact composed command and targets; work runtime
+requires verification on that machine. Beads `chezmoi-base-lgp` holds evidence
+and the activation handoff.

@@ -8,10 +8,11 @@ Public clone URL: https://github.com/TaylorFinklea/chezmoi-base.git
 
 ## Shared Codex workflow
 
-Base owns `~/.codex/AGENTS.md` and the seven native agent definitions in
-`~/.codex/agents/`. Personal and work use the same selected-lead planning,
-Luna-first execution, tiered independent review, and approved native-goal
-policy. The global instructions are a standalone file; repository-specific
+Base owns `~/.codex/AGENTS.md` and the native agent definitions in
+`~/.codex/agents/`. Personal and work use the same routing: GPT-6.1 Sol leads
+orchestration and planning unless a lead is explicitly selected; Luna handles
+routine work, and GPT-6.1 Terra handles hard implementation and independent
+read-only review. Native goals track approved work, while repository-specific
 `AGENTS.md` files remain separate.
 
 Codex owns its `config.toml`, plugins, connections, permissions, and runtime
