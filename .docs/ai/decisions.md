@@ -132,10 +132,17 @@ read-only explorer. GPT-6.1 Terra owns difficult implementation through
 `worker_hard` and independent read-only review through `reviewer`. Hard work
 can go directly to Terra; a failed Luna attempt is not a prerequisite. A fresh
 reviewer agent may use the same model as the implementer, but the implementing
-agent cannot provide its own independent review. `worker_sol` remains available
-only for explicit owner requests, rather than automatic escalation.
+agent cannot provide its own independent review. The lead may assign
+`worker_sol` for bounded recovery after Terra's documented attempt and focused
+repair or reasoning retry leave the task unresolved, without another owner
+request. Explicit owner requests may also select Sol implementation. Terra
+reports its attempt and remaining problem to the lead rather than delegating
+recursively. Permission, authentication, and tool blockers do not justify a
+model change.
 
 **Rationale**: The owner prefers this division of work based on current use.
+The owner clarified that Sol must remain available to solve tasks Terra cannot
+resolve, rather than requiring another explicit implementation request.
 The October Terra retirement concerned the older model and does not apply to
 GPT-6.1 Terra. `worker_hard` avoids reviving the retired `worker_terra` target
 that both overlays still remove. Model pins and routing live in base; the
@@ -146,4 +153,5 @@ existing Ollama authorization and review requirements remain role-specific.
 Source validation and independent reviews precede commit. Live activation
 requires approval of the exact composed command and targets; work runtime
 requires verification on that machine. Beads `chezmoi-base-lgp` holds evidence
-and the activation handoff.
+and the initial activation handoff; `chezmoi-base-3g0` holds the recovery
+clarification and its separate activation handoff.

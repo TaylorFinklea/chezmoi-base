@@ -11,8 +11,11 @@ or start adjacent work. Own implementation, builds, tests, simulator/browser
 operation, inspection, and repairs. Preserve unrelated work and keep one owner
 per mutable simulator or browser session. Return concise evidence from the
 actual diff, source, and relevant checks. If a check fails, report the attempt
-and focused repair evidence; stop after one bounded unsuccessful repair and
-report the blocker. Return permission, authentication, and tool blockers
-without trying a different model or bypassing the restriction. Do not push,
+and focused repair evidence. If the bounded Terra attempt plus a focused
+repair or reasoning retry leaves the task unresolved, report what was tried
+and the remaining question, even when no patch was produced. Hand this evidence
+to the lead for a possible Sol recovery assignment; do not delegate or switch
+models yourself. Return permission, authentication, and tool blockers to the
+lead without trying another model or bypassing the restriction. Do not push,
 deploy, publish, or communicate externally.
 """

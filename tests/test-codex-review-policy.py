@@ -39,10 +39,16 @@ class CodexReviewPolicyTests(unittest.TestCase):
                 self.assertIn("Use Luna for exploration and routine implementation", rendered)
                 self.assertIn("Assign hard or ambiguous implementation directly to GPT-6.1 Terra with `worker_hard`", rendered)
                 self.assertIn("Do not require a Luna failure before using Terra", rendered)
+                self.assertIn("Terra's documented, bounded attempt and focused repair or reasoning retry leave the task unresolved", rendered)
+                self.assertIn("whether or not Terra produced a patch", rendered)
+                self.assertIn("the lead, who may assign `worker_sol`", rendered)
+                self.assertIn("without another user request", rendered)
+                self.assertIn("The user may also explicitly request Sol implementation", rendered)
+                self.assertIn("Do not route permission, authentication, or tool blockers to another model", rendered)
                 self.assertIn("independent read-only GPT-6.1 Terra review through the `reviewer` role", rendered)
                 self.assertIn("a separate reviewer agent", rendered)
                 self.assertIn("never use the implementing agent to review its own work", rendered)
-                self.assertIn("`worker_sol` is for implementation only when the user explicitly requests it", rendered)
+                self.assertNotIn("`worker_sol` is for implementation only when the user explicitly requests it", rendered)
 
     def test_native_terra_worker_and_reviewer_are_bounded_and_read_only_as_appropriate(self):
         hard_worker = tomllib.loads((AGENTS / "worker_hard.toml").read_text())
@@ -59,8 +65,16 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertIn("Do not review work you implemented", reviewer["developer_instructions"])
 
         sol_worker = tomllib.loads((AGENTS / "worker_sol.toml").read_text())
-        self.assertIn("explicitly requested", sol_worker["description"])
-        self.assertIn("explicitly requests", sol_worker["developer_instructions"])
+        self.assertEqual(sol_worker["model"], "gpt-6.1-sol")
+        self.assertEqual(sol_worker["model_reasoning_effort"], "high")
+        self.assertEqual(sol_worker["sandbox_mode"], "workspace-write")
+        self.assertIn("after Terra", sol_worker["description"])
+        self.assertIn("No renewed user request is needed", sol_worker["developer_instructions"])
+        self.assertIn("whether or not Terra produced a patch", sol_worker["developer_instructions"])
+        self.assertIn("user explicitly requests", sol_worker["developer_instructions"])
+        self.assertIn("unsuccessful focused repair, report the blocker", sol_worker["developer_instructions"])
+        self.assertNotIn("Use only when", sol_worker["developer_instructions"])
+        self.assertIn("without trying another model", hard_worker["developer_instructions"])
 
     def test_work_profile_does_not_require_or_attempt_ollama(self):
         rendered = self.render("work")

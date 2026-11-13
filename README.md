@@ -12,8 +12,13 @@ Base owns `~/.codex/AGENTS.md` and the native agent definitions in
 `~/.codex/agents/`. Personal and work use the same routing: GPT-6.1 Sol leads
 orchestration and planning unless a lead is explicitly selected; Luna handles
 routine work, and GPT-6.1 Terra handles hard implementation and independent
-read-only review. Native goals track approved work, while repository-specific
-`AGENTS.md` files remain separate.
+read-only review. If Terra's documented attempt and focused repair or reasoning
+retry leave the task unresolved, whether or not Terra produced a patch, the
+lead may assign a bounded Sol recovery without another user request.
+The user may also explicitly request Sol implementation. Permission,
+authentication, and tool blockers go to the lead without model escalation.
+Native goals track approved work, while repository-specific `AGENTS.md` files
+remain separate.
 
 Codex owns its `config.toml`, plugins, connections, permissions, and runtime
 state. Those files are not copied between machines or managed by base.

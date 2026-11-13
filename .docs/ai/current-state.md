@@ -5,14 +5,18 @@
 
 ## Active work
 
-The approved Sol / Terra 6.1 / Luna routing change is tracked in
-`chezmoi-base-lgp`. Base owns the shared instructions and native agent
+The Sol / Terra 6.1 / Luna routing change is tracked in `chezmoi-base-lgp`;
+the Sol recovery clarification is tracked in `chezmoi-base-3g0`.
+Base owns the shared instructions and native agent
 definitions. `worker_hard` avoids the retired Terra filename still removed by
-both overlays; `worker_sol` is retained only for explicit owner requests.
+both overlays. The lead may assign `worker_sol` when Terra's documented
+bounded attempt and focused repair or reasoning retry leave the task
+unresolved, as well as when the owner explicitly requests Sol implementation.
 Verification and review evidence, source commit receipts, and the activation
-handoff belong to that issue. After the owner reported personal activation
+handoffs belong to those issues. After the owner reported personal activation
 complete, read-only verification confirmed the installed instructions and all
 three changed agent definitions match reviewed source commit `923bbd1`.
+The recovery clarification needs a new exact-target activation approval.
 Work-machine activation and runtime remain unverified.
 
 [BEADS-DEFAULT](roadmap.md#now) uses separate per-project personal/work stores.
