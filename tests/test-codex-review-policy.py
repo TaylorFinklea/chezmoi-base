@@ -23,14 +23,6 @@ class CodexReviewPolicyTests(unittest.TestCase):
             )
         return result.stdout
 
-    def test_personal_profile_has_ollama_cloud_authorization_and_review(self):
-        rendered = self.render("personal")
-        self.assertIn("Ollama Cloud to receive any content Codex is authorized to access", rendered)
-        self.assertIn("separate workspaces", rendered)
-        self.assertIn("changed or newly created packets", rendered)
-        self.assertIn("Also request one independent Ollama Cloud review", rendered)
-        self.assertNotIn("{{", rendered)
-
     def test_both_profiles_route_hard_work_and_reviews_to_terra(self):
         for role in ("personal", "work"):
             with self.subTest(role=role):
@@ -46,9 +38,38 @@ class CodexReviewPolicyTests(unittest.TestCase):
                 self.assertIn("The user may also explicitly request Sol implementation", rendered)
                 self.assertIn("Do not route permission, authentication, or tool blockers to another model", rendered)
                 self.assertIn("independent read-only GPT-6.1 Terra review through the `reviewer` role", rendered)
+                self.assertIn("required Codex subagent review satisfies the independent-review requirement", rendered)
                 self.assertIn("a separate reviewer agent", rendered)
                 self.assertIn("never use the implementing agent to review its own work", rendered)
+                self.assertIn("must not block completion after the required Codex review and checks pass", rendered)
+                self.assertIn("OpenCode review agents have Codex-equivalent repository context and read-only tool access across all repositories", rendered)
+                self.assertIn("do not ask for per-review or per-repository permission or require packet scrubbing", rendered)
+                self.assertNotIn("ollama", rendered.lower())
                 self.assertNotIn("`worker_sol` is for implementation only when the user explicitly requests it", rendered)
+
+    def test_agy_review_is_optional_and_authorization_is_profile_scoped(self):
+        personal = self.render("personal")
+        work = self.render("work")
+        self.assertIn("may optionally use agy (Antigravity)", personal)
+        self.assertIn("when it is available and suitable", personal)
+        self.assertIn("standing authorization to try agy", personal)
+        self.assertIn("read-only review of personal-task content", personal)
+        self.assertIn("on personal tasks when available and suitable", personal)
+        self.assertIn("Work-task content still requires explicit approval before using agy or any third-party reviewer other than OpenCode, regardless of machine role", personal)
+        self.assertIn("review of personal-task content when it is available and suitable", personal)
+        self.assertIn("Other providers still require explicit approval", personal)
+        self.assertIn("third-party adversarial review is optional only when explicitly authorized for the task", work)
+        self.assertNotIn("may optionally use agy (Antigravity)", work)
+        self.assertNotIn("{{", personal)
+        self.assertNotIn("{{", work)
+
+    def test_opencode_review_guidance_has_no_ollama_policy(self):
+        opencode = (ROOT / "dot_config" / "opencode" / "AGENTS.md").read_text().lower()
+        self.assertNotIn("ollama", opencode)
+        self.assertIn("independent opencode subagent", opencode)
+        self.assertIn("third-party adversarial review is optional", opencode)
+        self.assertIn("standing authorization for read-only adversarial review across all repositories", opencode)
+        self.assertIn("do not ask for per-review or per-repository permission, or require packet scrubbing", opencode)
 
     def test_native_terra_worker_and_reviewer_are_bounded_and_read_only_as_appropriate(self):
         hard_worker = tomllib.loads((AGENTS / "worker_hard.toml").read_text())
@@ -75,14 +96,6 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertIn("unsuccessful focused repair, report the blocker", sol_worker["developer_instructions"])
         self.assertNotIn("Use only when", sol_worker["developer_instructions"])
         self.assertIn("without trying another model", hard_worker["developer_instructions"])
-
-    def test_work_profile_does_not_require_or_attempt_ollama(self):
-        rendered = self.render("work")
-        self.assertIn("Do not require or attempt Ollama reviews", rendered)
-        self.assertNotIn("Also request one independent Ollama Cloud review", rendered)
-        self.assertNotIn("Ollama Cloud to receive any content Codex is authorized to access", rendered)
-        self.assertNotIn("{{", rendered)
-
 
 if __name__ == "__main__":
     unittest.main()

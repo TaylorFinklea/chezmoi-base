@@ -1,9 +1,17 @@
 # Current State
 
 **Branch:** `main`
-**Updated:** 2026-11-13
+**Updated:** 2026-11-16
 
 ## Active work
+
+Review-policy simplification is tracked in `chezmoi-base-bac`, with personal
+skill and instruction changes in `chezmoi-personal-nrf`. Independent native
+reviewer subagents satisfy the required review. Personal Antigravity (`agy`)
+review is optional, read-only, and nonblocking; work retains its third-party
+approval boundary. Earlier provider-specific review mandates are superseded.
+Source checks and independent review precede local commits; live activation
+needs exact-command approval. See the issues for evidence and activation scope.
 
 The Sol / Terra 6.1 / Luna routing change is tracked in `chezmoi-base-lgp`;
 the Sol recovery clarification is tracked in `chezmoi-base-3g0`.

@@ -155,3 +155,29 @@ requires approval of the exact composed command and targets; work runtime
 requires verification on that machine. Beads `chezmoi-base-lgp` holds evidence
 and the initial activation handoff; `chezmoi-base-3g0` holds the recovery
 clarification and its separate activation handoff.
+
+## [2026-11-16] Native subagent review with optional Antigravity
+
+**Decision**: Independent read-only Codex reviewer subagents satisfy required
+review for material changes. Keep the Terra `reviewer` separate from the
+implementer. Remove the previous Ollama review requirements, authorizations,
+and reviewer model selectors from current instructions and the personal review
+skill. This supersedes earlier provider-specific review mandates in this file.
+
+Personal tasks may optionally use Antigravity (`agy`) for an additional
+read-only adversarial perspective within the authorized scope. Availability,
+authentication, tier, quota, failures, and incomplete optional responses do not
+block completion after native review and checks pass. Only completed reviews
+may be reported as completed. Work retains its third-party approval boundary;
+existing OpenCode review authorization is preserved.
+
+**Rationale**: The owner reported that the required external review was causing
+more problems than it fixed. Keep documented CLI plumbing ready for a possible
+Antigravity tier upgrade without requiring an upgrade or extra review now.
+Generic provider tooling and app-owned configuration are outside this change.
+
+**Scope**: Shared review-policy sources and their personal skill/instruction
+siblings, tracked in `chezmoi-base-bac` and `chezmoi-personal-nrf`. Validate and
+independently review before local commits. Live application requires approval
+of exact commands and targets; source checks do not establish work activation
+or successful third-party review.
