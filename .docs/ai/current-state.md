@@ -10,8 +10,10 @@ skill and instruction changes in `chezmoi-personal-nrf`. Independent native
 reviewer subagents satisfy the required review. Personal Antigravity (`agy`)
 review is optional, read-only, and nonblocking; work retains its third-party
 approval boundary. Earlier provider-specific review mandates are superseded.
-Source checks and independent review precede local commits; live activation
-needs exact-command approval. See the issues for evidence and activation scope.
+Reviewed source commits and the owner-approved personal activation are verified
+against rendered instructions and the skill ownership record. See the issues
+for evidence. Future live operations need fresh exact-command approval;
+work-machine activation remains unverified.
 
 The Sol / Terra 6.1 / Luna routing change is tracked in `chezmoi-base-lgp`;
 the Sol recovery clarification is tracked in `chezmoi-base-3g0`.
@@ -24,7 +26,8 @@ Verification and review evidence, source commit receipts, and the activation
 handoffs belong to those issues. After the owner reported personal activation
 complete, read-only verification confirmed the installed instructions and all
 three changed agent definitions match reviewed source commit `923bbd1`.
-The recovery clarification needs a new exact-target activation approval.
+The recovery clarification is included in the verified 2026-11-16 personal
+activation.
 Work-machine activation and runtime remain unverified.
 
 [BEADS-DEFAULT](roadmap.md#now) uses separate per-project personal/work stores.
