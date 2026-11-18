@@ -1,15 +1,21 @@
 # Current State
 
 **Branch:** `main`
-**Updated:** 2026-11-16
+**Updated:** 2026-11-17
 
 ## Active work
 
-Review-policy simplification is tracked in `chezmoi-base-bac`, with personal
-skill and instruction changes in `chezmoi-personal-nrf`. Independent native
-reviewer subagents satisfy the required review. Personal Antigravity (`agy`)
-review is optional, read-only, and nonblocking; work retains its third-party
-approval boundary. Earlier provider-specific review mandates are superseded.
+Claude Code routing is tracked in `chezmoi-base-c77`, with personal instruction
+and skill alignment in `chezmoi-personal-3f9`. For personal material
+changes, the new source policy requires a focused Claude review alongside the
+independent Terra review. Claude implementation is optional and review has
+priority on the subscription. Antigravity remains optional. Check the issue for
+source, review, and activation evidence before relying on the new policy live.
+
+The previous review-policy rollout is tracked in `chezmoi-base-bac`, with personal
+skill and instruction changes in `chezmoi-personal-nrf`. It established native
+Terra review and optional read-only Antigravity (`agy`) review for personal
+tasks, and preserved the work third-party approval boundary.
 Reviewed source commits and the owner-approved personal activation are verified
 against rendered instructions and the skill ownership record. See the issues
 for evidence. Future live operations need fresh exact-command approval;

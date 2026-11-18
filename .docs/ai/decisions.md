@@ -181,3 +181,16 @@ siblings, tracked in `chezmoi-base-bac` and `chezmoi-personal-nrf`. Validate and
 independently review before local commits. Live application requires approval
 of exact commands and targets; source checks do not establish work activation
 or successful third-party review.
+
+## [2026-11-17] Required Claude review for personal Codex tasks
+
+Material personal changes require separate read-only reviews
+from Terra and Claude Code before commit or completion. Antigravity remains
+optional. Work content still requires explicit approval for Claude.
+
+Reserve Claude Pro usage for focused independent reviews.
+Claude can also implement a bounded personal task when usage permits and a
+fresh reviewer can review the result independently.
+
+Source changes, verification, and activation evidence are tracked in
+`chezmoi-base-c77`. This supersedes the prior personal review requirement.
