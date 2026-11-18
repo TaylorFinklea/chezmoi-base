@@ -11,7 +11,10 @@ local prefix = "ctrl+a"
 rex.bind(prefix .. ">c", "client.tab.new")
 rex.bind(prefix .. ">n", "client.tab.next")
 rex.bind(prefix .. ">p", "client.tab.previous")
--- Cmd+h/l arrive as Alt+h/l through Ghostty, matching Herdr's tab keys.
+-- Cmd+h/l match Herdr's tab keys. The Rex app sends Cmd keys directly; the
+-- alt+ forms cover the same keys when Rex runs in a terminal through Ghostty.
+rex.bind("cmd+h", "client.tab.previous")
+rex.bind("cmd+l", "client.tab.next")
 rex.bind("alt+h", "client.tab.previous")
 rex.bind("alt+l", "client.tab.next")
 rex.bind(prefix .. ">,", "client.tab.rename")
@@ -37,7 +40,9 @@ rex.bind(prefix .. ">l", "pane.focus.right")
 
 ----------------------------------------------------------------- sessions ---
 rex.bind(prefix .. ">s", "session.switch")
--- Cmd+Shift+j/k arrive as Alt+Shift+j/k through Ghostty.
+-- Cmd+Shift+j/k; the alt+shift+ forms cover the same keys through Ghostty.
+rex.bind("cmd+shift+j", "session.next")
+rex.bind("cmd+shift+k", "session.previous")
 rex.bind("alt+shift+j", "session.next")
 rex.bind("alt+shift+k", "session.previous")
 rex.bind(prefix .. ">shift+n", "session.new")
