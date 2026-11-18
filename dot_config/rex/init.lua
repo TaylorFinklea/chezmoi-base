@@ -29,6 +29,7 @@ end
 rex.bind(prefix .. ">shift+5", "pane.split", { direction = "right" })
 rex.bind(prefix .. ">shift+'", "pane.split", { direction = "down" })
 rex.bind(prefix .. ">z", "pane.zoom")
+rex.bind(prefix .. ">[", "pane.copy_mode.enter")
 rex.bind(prefix .. ">x", "pane.close")
 rex.bind(prefix .. ">space", "pane.balance")
 
