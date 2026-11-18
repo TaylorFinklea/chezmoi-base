@@ -12,6 +12,8 @@ keybind = cmd+k=esc:k
 keybind = cmd+l=esc:l
 keybind = cmd+shift+h=esc:H
 keybind = cmd+shift+l=esc:L
+keybind = cmd+shift+j=esc:J
+keybind = cmd+shift+k=esc:K
 
 # Create splits
 keybind = cmd+d=new_split:right

@@ -37,6 +37,9 @@ rex.bind(prefix .. ">l", "pane.focus.right")
 
 ----------------------------------------------------------------- sessions ---
 rex.bind(prefix .. ">s", "session.switch")
+-- Cmd+Shift+j/k arrive as Alt+Shift+j/k through Ghostty.
+rex.bind("alt+shift+j", "session.next")
+rex.bind("alt+shift+k", "session.previous")
 rex.bind(prefix .. ">shift+n", "session.new")
 rex.bind(prefix .. ">shift+r", "session.rename")
 
