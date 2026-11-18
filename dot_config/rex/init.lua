@@ -11,6 +11,9 @@ local prefix = "ctrl+a"
 rex.bind(prefix .. ">c", "client.tab.new")
 rex.bind(prefix .. ">n", "client.tab.next")
 rex.bind(prefix .. ">p", "client.tab.previous")
+-- Cmd+h/l arrive as Alt+h/l through Ghostty, matching Herdr's tab keys.
+rex.bind("alt+h", "client.tab.previous")
+rex.bind("alt+l", "client.tab.next")
 rex.bind(prefix .. ">,", "client.tab.rename")
 rex.bind(prefix .. ">shift+x", "client.tab.close")
 
