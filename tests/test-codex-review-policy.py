@@ -65,7 +65,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertIn("Personal-task material changes also require an independent read-only Claude Code review", personal)
         self.assertIn("standing authorization to send the task diff and relevant context", personal)
         self.assertIn("pipe the diff and a focused review request to one fresh session", personal)
-        self.assertIn('claude --safe-mode --permission-mode plan --tools "Read,Grep,Glob" --no-session-persistence -p', personal)
+        self.assertIn('claude --safe-mode --model sonnet --permission-mode plan --tools "Read,Grep,Glob" --no-session-persistence -p', personal)
         self.assertIn("Do not put the diff in command arguments", personal)
         self.assertIn("switch to metered API usage", personal)
         self.assertIn("Prefer one focused review to preserve Pro usage", personal)
@@ -83,6 +83,21 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertNotIn("may optionally use agy (Antigravity)", work)
         self.assertNotIn("{{", personal)
         self.assertNotIn("{{", work)
+
+    def test_claude_model_routing_is_personal_only_and_uses_aliases(self):
+        personal = self.render("personal")
+        work = self.render("work")
+        self.assertIn("pick the model with CLI aliases", personal)
+        self.assertIn("Use `sonnet` by default for bounded implementation and for required read-only reviews", personal)
+        self.assertIn("Reserve `opus` for complex or high-impact work and for reviews that need deeper judgment", personal)
+        self.assertIn("Use `haiku` for narrow, low-risk, or mechanical tasks with clear acceptance checks", personal)
+        self.assertIn("Haiku cannot satisfy the required Claude review gate", personal)
+        self.assertIn("claude --safe-mode --model sonnet --permission-mode plan", personal)
+        self.assertIn("Use `--model opus` in place of `--model sonnet`", personal)
+        self.assertIn("Never use Haiku for this review", personal)
+        self.assertNotIn("--model haiku", personal)
+        for term in ("--model", "sonnet", "opus", "haiku", "cli aliases"):
+            self.assertNotIn(term, work.lower())
 
     def test_opencode_review_guidance_has_no_ollama_policy(self):
         opencode = (ROOT / "dot_config" / "opencode" / "AGENTS.md").read_text().lower()
