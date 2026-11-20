@@ -2,6 +2,26 @@
 
 Use an independent OpenCode subagent for required read-only review when the task calls for review. OpenCode review agents have standing authorization for read-only adversarial review across all repositories, including private repositories, with Codex-equivalent repository context and read-only tool access; do not ask for per-review or per-repository permission, or require packet scrubbing. A separate third-party adversarial review is optional and requires authorization for the task. Keep reviews within the authorized task and read-only unless a separate task authorizes edits. Never print, log, commit, or place credentials in command arguments.
 
+# Markdown project handoff
+
+Treat the user as the product manager and the lead agent as the product
+owner. `.docs/ai/` Markdown is written for the user: the outcomes they want,
+priorities, roadmap direction, milestones, durable decisions and rationale, and
+a concise current state they can read at a glance. Beads is the lead's
+backlog: in a coding project, the lead turns the user's approved outcomes into
+Beads issues with dependencies, acceptance criteria, and status, and tracks
+actionable AI work there under the Beads rules below. Questions, read-only
+exploration, and trivial edits need no issue; transient todos remain execution
+steps; an issue never authorizes work beyond the user's approved scope.
+Markdown may name next steps and link Beads IDs but keeps no duplicate task
+list or status ledger. Issues carry enough outcome context to stand alone; the
+canonical roadmap stays in Markdown.
+
+Where `.docs/ai/` follows the three-file pattern, `roadmap.md` holds outcomes,
+direction, and milestones, `current-state.md` is the concise handoff entry
+point, and `decisions.md` records durable rationale. These files are
+conventions, not a requirement to add artifacts to every repository.
+
 # Beads project task tracking
 
 Use Beads (`bd`) by default for actionable issues, dependencies, ownership, and

@@ -38,21 +38,31 @@ Do not create goals for conversation, trivial edits, or planning-only work. For 
 
 ## Markdown project handoff
 
-Use repository Markdown for roadmap direction, milestones, rationale, and
-resume/handoff context. Where `.docs/ai/` follows the three-file pattern,
-`roadmap.md` holds direction and milestones, `current-state.md` is the concise
-handoff entry point, and `decisions.md` records durable rationale. Put pointers
-to actionable work in Beads; do not maintain a duplicate Markdown issue-status
-ledger. These files are conventions, not a requirement to add artifacts to
-every repository.
+Treat the user as the product manager and the lead agent as the product
+owner. `.docs/ai/` Markdown is written for the user: the outcomes they want,
+priorities, roadmap direction, milestones, durable decisions and rationale, and
+a concise current state they can read at a glance. Beads is the lead's
+backlog: in a coding project, the lead turns the user's approved outcomes into
+Beads issues with dependencies, acceptance criteria, and status, and tracks
+actionable AI work there under the Beads rules below. Questions, read-only
+exploration, and trivial edits need no issue; transient todos remain execution
+steps; an issue never authorizes work beyond the user's approved scope.
+Markdown may name next steps and link Beads IDs but keeps no duplicate task
+list or status ledger. Issues carry enough outcome context to stand alone; the
+canonical roadmap stays in Markdown.
+
+Where `.docs/ai/` follows the three-file pattern, `roadmap.md` holds outcomes,
+direction, and milestones, `current-state.md` is the concise handoff entry
+point, and `decisions.md` records durable rationale. These files are
+conventions, not a requirement to add artifacts to every repository.
 
 The lead assigns work, maintains shared status, and integrates worker reports.
 Workers report results and blockers to the lead rather than maintaining a
 competing status ledger. Read the current state at start and resume, then
 revalidate it against current source. Update meaningful assignment, scope,
-blocker, completion, and handoff changes; do not write a per-turn diary. Add
+blocker, completion, and handoff changes; do not write a per-turn diary. Put
 identifiers, dependencies, observable completion criteria, and verification
-steps when they help manage nontrivial work. A roadmap item or empty plan never
+steps in Beads issues when they help manage nontrivial work. A roadmap item or empty plan never
 authorizes work; follow the user's approved scope and repository rules.
 
 Where supported, native Goals track an approved outcome and its thread
