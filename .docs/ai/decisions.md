@@ -194,3 +194,24 @@ fresh reviewer can review the result independently.
 
 Source changes, verification, and activation evidence are tracked in
 `chezmoi-base-c77`. This supersedes the prior personal review requirement.
+
+## [2026-11-25] Required Gemini review and bounded agy workers on personal
+
+**Decision**: With Gemini Pro available through Antigravity, material personal
+changes require a read-only Gemini review in addition to the Terra and Claude
+reviews. Gemini 4 Hydrogen reviews the diff; Gemini 4 Neon reviews the plan for
+material or ambiguous work. `agy` has the same standing personal-task
+authorization as Codex and Claude Code, and may take bounded implementation in
+an isolated checkout: Hydrogen for well-scoped work, Neon for bounded complex
+tasks under the same Opus review requirement. This supersedes the optional
+Antigravity review from 2026-11-16.
+
+**Rationale**: The owner wants a third independent provider on every material
+personal change and will make the gate optional again if it is slow or the
+findings are poor. Headless `agy` returns an empty response when a tool needs
+a permission, so reviews use a packet file and file tools only, and count only
+when the response addresses the packet.
+
+**Scope**: Personal rendering only; work keeps its third-party approval
+boundary and its rendering is unchanged. Tracked in `chezmoi-base-2rn` and
+`chezmoi-personal-2xq`. Live activation needs separate exact-target approval.

@@ -1,15 +1,23 @@
 # Current State
 
 **Branch:** `main`
-**Updated:** 2026-11-17
+**Updated:** 2026-11-25
 
 ## Active work
+
+Gemini routing through Antigravity (`agy`) is tracked in `chezmoi-base-2rn`,
+with the personal instructions and review skill in `chezmoi-personal-2xq`.
+On personal tasks a Gemini review is now a third required review: Hydrogen
+reviews the diff and Neon reviews the plan for material or ambiguous work.
+`agy` may also take bounded implementation in an isolated checkout. The owner
+is trialling the required gate and may make it optional again. Source is
+committed but not yet applied live; work rendering is unchanged.
 
 Claude Code routing is tracked in `chezmoi-base-c77`, with personal instruction
 and skill alignment in `chezmoi-personal-3f9`. For personal material
 changes, the new source policy requires a focused Claude review alongside the
 independent Terra review. Claude implementation is optional and review has
-priority on the subscription. Antigravity remains optional. Check the issue for
+priority on the subscription. Antigravity was optional at that point. Check the issue for
 source, review, and activation evidence before relying on the new policy live.
 
 The previous review-policy rollout is tracked in `chezmoi-base-bac`, with personal
