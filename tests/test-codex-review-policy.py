@@ -37,7 +37,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertIn("from the start when it is a good fit or helps preserve Claude capacity for required review", rendered)
                     self.assertIn("This GPT-6.2 Sol subagent may also take bounded complex tasks only when a fresh independent read-only Claude Code review using `opus` is available", rendered)
                     self.assertIn("Require that review before commit or completion", rendered)
-                    self.assertIn("except bounded complex tasks assigned to the GPT-6.2 Sol subagent or the Gemini 4 Neon agy worker with the required Opus review", rendered)
+                    self.assertIn("except bounded complex tasks assigned to the GPT-6.2 Sol subagent or an agy worker using Gemini 4 Neon or Claude Opus 5.5 with the required Claude Code Opus review", rendered)
                     self.assertIn("Include the task scope, constraints, and checks in the assignment and keep the subagent's work within that scope", rendered)
                 else:
                     self.assertIn("Use Luna for exploration and routine implementation", rendered)
@@ -85,6 +85,8 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertIn("a denied packet read, missing access, an authentication or quota error", personal)
         self.assertIn("leaves the required review pending, and the change cannot be committed or reported complete", personal)
         self.assertIn("the Gemini review is a separate fresh agy session without an implementation role", personal)
+        self.assertIn("Run it in a fresh read-only session with the packet and command above.", personal)
+        self.assertIn("Completion depends on the required reviews. Run the required Codex review, Claude Code CLI review, and Gemini reviews in their own sessions at the required stages", personal)
         for stale in ("may optionally use agy", "This review is never required", "must not block completion after the required Codex and Claude reviews"):
             self.assertNotIn(stale, personal)
         self.assertIn("Other providers still require explicit approval", personal)
@@ -115,8 +117,12 @@ class CodexReviewPolicyTests(unittest.TestCase):
     def test_agy_worker_is_personal_only_bounded_and_never_auto_approved(self):
         personal = self.render("personal")
         self.assertIn("Antigravity (agy) may also take bounded personal implementation in an isolated checkout", personal)
-        self.assertIn("`gemini-4-hydrogen-high` for well-scoped fixes and small features", personal)
-        self.assertIn("`gemini-4-neon-high` for bounded complex tasks under the same Opus review requirement", personal)
+        self.assertIn("The same standing Antigravity authorization for personal tasks applies to each model below", personal)
+        self.assertIn("| Gemini 4 Hydrogen | `gemini-4-hydrogen-high` | Well-scoped fixes and small features | Required diff review |", personal)
+        self.assertIn("| Gemini 4 Neon | `gemini-4-neon-high` | Bounded complex tasks | Required plan review for material or ambiguous work |", personal)
+        self.assertIn("| Claude Sonnet 5.5 | `claude-sonnet-5-5-high` | Alternative for well-scoped fixes and small features | Supplementary focused peer review |", personal)
+        self.assertIn("| Claude Opus 5.5 | `claude-opus-5-5-high` | Alternative for bounded complex tasks | Supplementary review needing deeper judgment |", personal)
+        self.assertIn("Bounded complex agy workers require a fresh independent read-only Claude Code CLI review using `opus` before commit or completion. Confirm that review is available before assigning the worker", personal)
         self.assertIn('agy --print "<assignment>" --model <model> --output-format json --print-timeout 20m --sandbox --mode accept-edits', personal)
         self.assertIn("Never use `--dangerously-skip-permissions` or `--mode auto`", personal)
         self.assertIn("use file read and edit tools only, and the lead runs builds and tests", personal)
