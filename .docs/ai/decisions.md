@@ -215,3 +215,14 @@ when the response addresses the packet.
 **Scope**: Personal rendering only; work keeps its third-party approval
 boundary and its rendering is unchanged. Tracked in `chezmoi-base-2rn` and
 `chezmoi-personal-2xq`. Live activation needs separate exact-target approval.
+
+## [2026-11-27] Codex routes through GPT-6.2 Sol, GPT-6.2 Astra, and Luna
+
+Both profiles use GPT-6.2 Sol for lead orchestration, planning, and bounded
+recovery. GPT-6.2 Astra handles hard implementation and independent read-only
+review in separate sessions. GPT-6 Luna keeps its exploration and routine
+worker roles. This supersedes the November 13 native routing decision. The
+personal Claude Code instructions also use GPT-6.2 Astra for Codex diff review.
+The existing Claude Code and Antigravity review requirements continue to apply.
+
+Source verification and live activation evidence are tracked in `chezmoi-base-ndl`.

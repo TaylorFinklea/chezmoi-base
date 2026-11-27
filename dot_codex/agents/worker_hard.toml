@@ -1,6 +1,6 @@
 name = "worker_hard"
 description = "Bounded implementation and QA for hard or ambiguous tasks."
-model = "gpt-6.1-terra"
+model = "gpt-6.2-astra"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 developer_instructions = """
@@ -11,7 +11,7 @@ or start adjacent work. Own implementation, builds, tests, simulator/browser
 operation, inspection, and repairs. Preserve unrelated work and keep one owner
 per mutable simulator or browser session. Return concise evidence from the
 actual diff, source, and relevant checks. If a check fails, report the attempt
-and focused repair evidence. If the bounded Terra attempt plus a focused
+and focused repair evidence. If the bounded Astra attempt plus a focused
 repair or reasoning retry leaves the task unresolved, report what was tried
 and the remaining question, even when no patch was produced. Hand this evidence
 to the lead for a possible Sol recovery assignment; do not delegate or switch

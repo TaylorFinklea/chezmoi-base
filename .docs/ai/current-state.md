@@ -1,24 +1,29 @@
 # Current State
 
 **Branch:** `main`
-**Updated:** 2026-11-25
+**Updated:** 2026-11-27
 
 ## Active work
+
+Both profiles now limit source routing to GPT-6.2 Sol, GPT-6.2 Astra, and
+GPT-6 Luna. Sol leads and handles bounded recovery after Astra. Astra owns hard
+implementation and independent review in separate sessions. Luna keeps its
+exploration and routine worker roles. Review and activation evidence for this
+source change belongs to `chezmoi-base-ndl`.
 
 Gemini routing through Antigravity (`agy`) is tracked in `chezmoi-base-2rn`,
 with the personal instructions and review skill in `chezmoi-personal-2xq`.
 On personal tasks a Gemini review is now a third required review: Hydrogen
 reviews the diff and Neon reviews the plan for material or ambiguous work.
 `agy` may also take bounded implementation in an isolated checkout. The owner
-is trialling the required gate and may make it optional again. Source is
-committed but not yet applied live; work rendering is unchanged.
+is trialling the required gate. The personal Codex instructions with the
+Antigravity model table were applied and verified from `c25139d`.
 
-Claude Code routing is tracked in `chezmoi-base-c77`, with personal instruction
-and skill alignment in `chezmoi-personal-3f9`. For personal material
-changes, the new source policy requires a focused Claude review alongside the
-independent Terra review. Claude implementation is optional and review has
-priority on the subscription. Antigravity was optional at that point. Check the issue for
-source, review, and activation evidence before relying on the new policy live.
+The previous Claude Code routing rollout is tracked in `chezmoi-base-c77`,
+with personal instruction and skill alignment in `chezmoi-personal-3f9`.
+That rollout added the focused Claude Code review for material personal
+changes and reserved Claude Pro capacity for required reviews. The issues
+retain the source, review, and activation receipts.
 
 The previous review-policy rollout is tracked in `chezmoi-base-bac`, with personal
 skill and instruction changes in `chezmoi-personal-nrf`. It established native
@@ -29,13 +34,13 @@ against rendered instructions and the skill ownership record. See the issues
 for evidence. Future live operations need fresh exact-command approval;
 work-machine activation remains unverified.
 
-The Sol / Terra 6.1 / Luna routing change is tracked in `chezmoi-base-lgp`;
+The prior Sol / Terra 6.1 / Luna routing change is tracked in `chezmoi-base-lgp`;
 the Sol recovery clarification is tracked in `chezmoi-base-3g0`.
 Base owns the shared instructions and native agent
 definitions. `worker_hard` avoids the retired Terra filename still removed by
-both overlays. The lead may assign `worker_sol` when Terra's documented
-bounded attempt and focused repair or reasoning retry leave the task
-unresolved, as well as when the owner explicitly requests Sol implementation.
+both overlays. Under the prior routing, the lead could assign `worker_sol`
+after Terra's bounded attempt and focused repair or reasoning retry left the
+task unresolved, or when the owner explicitly requested Sol implementation.
 Verification and review evidence, source commit receipts, and the activation
 handoffs belong to those issues. After the owner reported personal activation
 complete, read-only verification confirmed the installed instructions and all

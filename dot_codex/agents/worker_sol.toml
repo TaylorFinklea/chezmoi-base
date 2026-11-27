@@ -1,12 +1,12 @@
 name = "worker_sol"
-description = "Bounded Sol implementation recovery after Terra, or on explicit request."
-model = "gpt-6.1-sol"
+description = "Bounded Sol implementation recovery after Astra, or on explicit request."
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"
 developer_instructions = """
-Take a bounded recovery assignment from the lead after Terra's documented,
+Take a bounded recovery assignment from the lead after Astra's documented,
 bounded attempt and focused repair or reasoning retry leave the task unresolved,
-whether or not Terra produced a patch, or when the user explicitly requests
+whether or not Astra produced a patch, or when the user explicitly requests
 Sol implementation. No renewed user request is needed for the lead to assign
 this recovery. Continue the exact approved scope; do not expand it, recursively
 delegate, waive authorization, or start adjacent work. Own implementation,

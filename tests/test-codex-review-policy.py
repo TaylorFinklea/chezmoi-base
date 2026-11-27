@@ -23,11 +23,18 @@ class CodexReviewPolicyTests(unittest.TestCase):
             )
         return result.stdout
 
-    def test_both_profiles_route_hard_work_and_reviews_to_terra(self):
+    def test_both_profiles_route_hard_work_and_reviews_to_astra(self):
         for role in ("personal", "work"):
             with self.subTest(role=role):
                 rendered = self.render(role)
-                self.assertIn("GPT-6.1 Sol as the lead for orchestration and planning", rendered)
+                self.assertIn(
+                    "Use only GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.2 Astra (`gpt-6.2-astra`), "
+                    "and GPT-6 Luna (`gpt-6-luna`) for Codex-side model routing.",
+                    rendered,
+                )
+                self.assertIn("GPT-6.2 Sol as the lead for orchestration and planning", rendered)
+                self.assertIn("an explicitly selected lead from those three models", rendered)
+                self.assertNotIn("terra", rendered.lower())
                 if role == "personal":
                     self.assertIn("Use Luna for exploration.", rendered)
                     self.assertNotIn("Use Luna for exploration and routine implementation", rendered)
@@ -41,22 +48,23 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertIn("Include the task scope, constraints, and checks in the assignment and keep the subagent's work within that scope", rendered)
                 else:
                     self.assertIn("Use Luna for exploration and routine implementation", rendered)
-                    self.assertNotIn("gpt-6.2-sol", rendered)
+                    self.assertNotIn("native implementation subagent with", rendered)
                     self.assertIn("a failed bounded Luna attempt also routes there", rendered)
-                    self.assertIn("Do not require a Luna failure before using Terra", rendered)
-                self.assertIn("Assign hard or ambiguous implementation directly to GPT-6.1 Terra with `worker_hard`", rendered)
-                self.assertIn("Terra's documented, bounded attempt and focused repair or reasoning retry leave the task unresolved", rendered)
-                self.assertIn("whether or not Terra produced a patch", rendered)
+                    self.assertIn("Do not require a Luna failure before using Astra", rendered)
+                self.assertIn("Assign hard or ambiguous implementation directly to GPT-6.2 Astra with `worker_hard`", rendered)
+                self.assertIn("Astra's documented, bounded attempt and focused repair or reasoning retry leave the task unresolved", rendered)
+                self.assertIn("whether or not Astra produced a patch", rendered)
                 self.assertIn("the lead, who may assign `worker_sol`", rendered)
+                self.assertIn("If Sol recovery is unsuccessful, return the remaining blocker to the lead and end the model escalation.", rendered)
                 self.assertIn("without another user request", rendered)
                 self.assertIn("The user may also explicitly request Sol implementation", rendered)
                 self.assertIn("Do not route permission, authentication, or tool blockers to another model", rendered)
-                self.assertIn("independent read-only GPT-6.1 Terra review through the `reviewer` role", rendered)
+                self.assertIn("independent read-only GPT-6.2 Astra review through the `reviewer` role", rendered)
                 if role == "personal":
                     self.assertIn("required Codex subagent review satisfies the mandatory Codex review requirement", rendered)
                 else:
                     self.assertIn("This required Codex subagent review satisfies the independent-review requirement.", rendered)
-                self.assertIn("a separate reviewer agent", rendered)
+                self.assertIn("When Astra implemented the change, start a fresh, separate read-only reviewer agent session", rendered)
                 self.assertIn("never use the implementing agent to review its own work", rendered)
                 if role == "work":
                     self.assertIn("must not block completion after the required Codex review and checks pass", rendered)
@@ -152,27 +160,42 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertIn("standing authorization for read-only adversarial review across all repositories", opencode)
         self.assertIn("do not ask for per-review or per-repository permission, or require packet scrubbing", opencode)
 
-    def test_native_terra_worker_and_reviewer_are_bounded_and_read_only_as_appropriate(self):
+    def test_native_roles_use_only_the_supported_models(self):
+        models = {
+            path.stem: tomllib.loads(path.read_text())["model"]
+            for path in AGENTS.glob("*.toml")
+        }
+        self.assertEqual(models, {
+            "explorer": "gpt-6-luna",
+            "planner": "gpt-6.2-sol",
+            "reviewer": "gpt-6.2-astra",
+            "worker": "gpt-6-luna",
+            "worker_hard": "gpt-6.2-astra",
+            "worker_sol": "gpt-6.2-sol",
+        })
+
+    def test_native_astra_worker_and_reviewer_are_bounded_and_read_only_as_appropriate(self):
         hard_worker = tomllib.loads((AGENTS / "worker_hard.toml").read_text())
         self.assertEqual(hard_worker["name"], "worker_hard")
-        self.assertEqual(hard_worker["model"], "gpt-6.1-terra")
+        self.assertEqual(hard_worker["model"], "gpt-6.2-astra")
         self.assertEqual(hard_worker["model_reasoning_effort"], "high")
         self.assertEqual(hard_worker["sandbox_mode"], "workspace-write")
         self.assertIn("Take hard or ambiguous implementation directly", hard_worker["developer_instructions"])
         self.assertNotIn("only after", hard_worker["developer_instructions"])
 
         reviewer = tomllib.loads((AGENTS / "reviewer.toml").read_text())
-        self.assertEqual(reviewer["model"], "gpt-6.1-terra")
+        self.assertEqual(reviewer["model"], "gpt-6.2-astra")
+        self.assertEqual(reviewer["model_reasoning_effort"], "high")
         self.assertEqual(reviewer["sandbox_mode"], "read-only")
         self.assertIn("Do not review work you implemented", reviewer["developer_instructions"])
 
         sol_worker = tomllib.loads((AGENTS / "worker_sol.toml").read_text())
-        self.assertEqual(sol_worker["model"], "gpt-6.1-sol")
+        self.assertEqual(sol_worker["model"], "gpt-6.2-sol")
         self.assertEqual(sol_worker["model_reasoning_effort"], "high")
         self.assertEqual(sol_worker["sandbox_mode"], "workspace-write")
-        self.assertIn("after Terra", sol_worker["description"])
+        self.assertIn("after Astra", sol_worker["description"])
         self.assertIn("No renewed user request is needed", sol_worker["developer_instructions"])
-        self.assertIn("whether or not Terra produced a patch", sol_worker["developer_instructions"])
+        self.assertIn("whether or not Astra produced a patch", sol_worker["developer_instructions"])
         self.assertIn("user explicitly requests", sol_worker["developer_instructions"])
         self.assertIn("unsuccessful focused repair, report the blocker", sol_worker["developer_instructions"])
         self.assertNotIn("Use only when", sol_worker["developer_instructions"])
