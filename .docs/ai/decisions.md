@@ -251,7 +251,9 @@ one bead, leaves it uncommitted for Claude's review, and plans nothing; the
 Sol-led setup still applies when Codex is used directly. The `worker` role
 moves from GPT-6 Luna to GPT-6.1 Terra at medium effort on both profiles, at
 about half of Sol's usage; Luna stays the read-only `explorer`. Terra is back in
-the allowed Codex model list for this role. The "Reserve Claude Pro usage" line is dropped.
+the allowed Codex model list for this role. A new `worker_light` role keeps GPT-6 Luna
+(about 1/25 of Sol's usage) for purely mechanical tasks that a named test or
+lint check proves done; a failed `worker_light` attempt retries on `worker`. The "Reserve Claude Pro usage" line is dropped.
 
 **Scope**: The dispatch section renders on personal only. The `worker` model
 change applies to both profiles, so work routine implementation also moves to

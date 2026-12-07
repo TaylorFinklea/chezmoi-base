@@ -36,7 +36,6 @@ class CodexReviewPolicyTests(unittest.TestCase):
                 self.assertIn("an explicitly selected lead from Sol, Astra, or Luna", rendered)
                 self.assertNotIn("worker_terra", rendered)
                 if role == "personal":
-                    self.assertIn("Use Luna for exploration only.", rendered)
                     self.assertIn("Claude Code dispatch: bead <id>", rendered)
                     self.assertIn("In that run, Codex is a worker, not a lead", rendered)
                     self.assertIn("Do not plan, create, split, close, or re-scope Beads", rendered)
@@ -51,12 +50,13 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertIn("except bounded complex tasks assigned to the GPT-6.2 Sol subagent or an agy worker using Claude Opus 5.5 with the required Claude Code Opus review", rendered)
                     self.assertIn("Include the task scope, constraints, and checks in the assignment and keep the subagent's work within that scope", rendered)
                 else:
-                    self.assertIn("Use Luna for exploration only.", rendered)
                     self.assertNotIn("native implementation subagent with", rendered)
                     self.assertNotIn("Claude Code dispatch", rendered)
                     self.assertIn("a failed bounded `worker` attempt also routes there", rendered)
                     self.assertIn("Do not require a `worker` failure before using Astra", rendered)
-                self.assertIn("Routine and small implementation goes to `worker`, GPT-6.1 Terra.", rendered)
+                self.assertIn("Use Luna for exploration and, through `worker_light`, for purely mechanical tasks", rendered)
+                self.assertIn("where a named test or lint check proves the task done. A failed `worker_light` attempt retries on `worker`.", rendered)
+                self.assertIn("Other routine and small implementation goes to `worker`, GPT-6.1 Terra.", rendered)
                 self.assertNotIn("Use Luna for exploration and routine implementation", rendered)
                 self.assertIn("Assign hard or ambiguous implementation directly to GPT-6.2 Astra with `worker_hard`", rendered)
                 self.assertIn("Astra's documented, bounded attempt and focused repair or reasoning retry leave the task unresolved", rendered)
@@ -184,6 +184,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
             "reviewer": "gpt-6.2-astra",
             "worker": "gpt-6.1-terra",
             "worker_hard": "gpt-6.2-astra",
+            "worker_light": "gpt-6-luna",
             "worker_sol": "gpt-6.2-sol",
         })
 
@@ -192,6 +193,11 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertEqual(worker["model"], "gpt-6.1-terra")
         self.assertEqual(worker["model_reasoning_effort"], "medium")
         self.assertEqual(worker["sandbox_mode"], "workspace-write")
+        light = tomllib.loads((AGENTS / "worker_light.toml").read_text())
+        self.assertEqual(light["model"], "gpt-6-luna")
+        self.assertEqual(light["sandbox_mode"], "workspace-write")
+        self.assertIn("purely mechanical", light["developer_instructions"])
+        self.assertIn("reassign it to `worker`", light["developer_instructions"])
         explorer = tomllib.loads((AGENTS / "explorer.toml").read_text())
         self.assertEqual(explorer["model"], "gpt-6-luna")
         self.assertEqual(explorer["sandbox_mode"], "read-only")
