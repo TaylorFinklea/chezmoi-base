@@ -41,6 +41,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertIn("Do not plan, create, split, close, or re-scope Beads", rendered)
                     self.assertIn("Leave the change uncommitted in the worktree", rendered)
                     self.assertIn("If Claude Code is rate-limited, finish the bead and wait for its review", rendered)
+                    self.assertIn("It does not restrict the model Claude Code started the run on", rendered)
                     self.assertIn("For bounded personal implementation in an isolated checkout, Claude Code is the usual choice when suitable", rendered)
                     self.assertIn("Where the spawn tool supports model selection", rendered)
                     self.assertIn('native implementation subagent with `agent_type: "default"`, `model: "gpt-6.2-sol"`, and `fork_turns: "none"`', rendered)

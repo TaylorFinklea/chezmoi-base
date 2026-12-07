@@ -257,5 +257,7 @@ lint check proves done; a failed `worker_light` attempt retries on `worker`. The
 
 **Scope**: The dispatch section renders on personal only. The `worker` model
 change applies to both profiles, so work routine implementation also moves to
-Terra.
+Terra. On work, a mechanical task now goes to Luna `worker_light`, then Terra
+`worker` on failure, then Astra `worker_hard` after a failed bounded `worker`
+attempt.
 
