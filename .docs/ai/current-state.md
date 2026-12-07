@@ -13,10 +13,11 @@ source change belongs to `chezmoi-base-ndl`.
 
 Gemini routing through Antigravity (`agy`) is tracked in `chezmoi-base-2rn`,
 with the personal instructions and review skill in `chezmoi-personal-2xq`.
-On personal tasks a Gemini review is now a third required review: Hydrogen
-reviews the diff and Neon reviews the plan for material or ambiguous work.
-`agy` may also take bounded implementation in an isolated checkout. The owner
-is trialling the required gate. The personal Codex instructions with the
+On personal tasks the Neon plan review is required for material or ambiguous
+work. Since 2026-12-07 the Hydrogen diff review is optional, required only for
+security-sensitive diffs; the Codex and Claude Code reviews stay required on
+every material diff. `agy` may also take bounded implementation in an isolated
+checkout. The personal Codex instructions with the
 Antigravity model table were applied and verified from `c25139d`.
 
 The previous Claude Code routing rollout is tracked in `chezmoi-base-c77`,

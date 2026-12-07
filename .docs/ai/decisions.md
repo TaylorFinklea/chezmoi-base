@@ -226,3 +226,18 @@ personal Claude Code instructions also use GPT-6.2 Astra for Codex diff review.
 The existing Claude Code and Antigravity review requirements continue to apply.
 
 Source verification and live activation evidence are tracked in `chezmoi-base-ndl`.
+
+## [2026-12-07] Gemini diff review optional on personal; plan review stays required
+
+**Decision**: The Gemini 4 Neon plan review stays required for material or
+ambiguous personal work. The Gemini 4 Hydrogen diff review is optional, and
+required only when the diff touches auth, secrets or credentials, release or
+deploy workflows, or other security-sensitive code. The GPT-6.2 Astra
+`reviewer` and Claude Code reviews stay required on every material diff. This
+ends the 2026-11-25 trial.
+
+**Rationale**: In the trial, Neon plan reviews caught issues Codex missed,
+while Hydrogen diff reviews added little beyond Astra's. Details are kept in
+the personal overlay.
+
+**Scope**: Personal rendering only; work rendering is unchanged.
