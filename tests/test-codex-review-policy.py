@@ -29,12 +29,12 @@ class CodexReviewPolicyTests(unittest.TestCase):
                 rendered = self.render(role)
                 self.assertIn(
                     "Use only GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.2 Astra (`gpt-6.2-astra`), "
-                    "and GPT-6 Luna (`gpt-6-luna`) for Codex-side model routing.",
+                    "GPT-6.1 Terra (`gpt-6.1-terra`), and GPT-6 Luna (`gpt-6-luna`) for Codex-side model routing.",
                     rendered,
                 )
                 self.assertIn("When Codex is used directly, prefer GPT-6.2 Sol as the lead for orchestration and planning", rendered)
-                self.assertIn("an explicitly selected lead from those three models", rendered)
-                self.assertNotIn("terra", rendered.lower())
+                self.assertIn("an explicitly selected lead from Sol, Astra, or Luna", rendered)
+                self.assertNotIn("worker_terra", rendered)
                 if role == "personal":
                     self.assertIn("Use Luna for exploration only.", rendered)
                     self.assertIn("Claude Code dispatch: bead <id>", rendered)
@@ -56,7 +56,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertNotIn("Claude Code dispatch", rendered)
                     self.assertIn("a failed bounded `worker` attempt also routes there", rendered)
                     self.assertIn("Do not require a `worker` failure before using Astra", rendered)
-                self.assertIn("Routine implementation goes to `worker`, GPT-6.2 Sol at low effort.", rendered)
+                self.assertIn("Routine and small implementation goes to `worker`, GPT-6.1 Terra.", rendered)
                 self.assertNotIn("Use Luna for exploration and routine implementation", rendered)
                 self.assertIn("Assign hard or ambiguous implementation directly to GPT-6.2 Astra with `worker_hard`", rendered)
                 self.assertIn("Astra's documented, bounded attempt and focused repair or reasoning retry leave the task unresolved", rendered)
@@ -182,15 +182,15 @@ class CodexReviewPolicyTests(unittest.TestCase):
             "explorer": "gpt-6-luna",
             "planner": "gpt-6.2-sol",
             "reviewer": "gpt-6.2-astra",
-            "worker": "gpt-6.2-sol",
+            "worker": "gpt-6.1-terra",
             "worker_hard": "gpt-6.2-astra",
             "worker_sol": "gpt-6.2-sol",
         })
 
-    def test_worker_runs_sol_at_low_effort_and_explorer_stays_luna(self):
+    def test_worker_runs_terra_and_explorer_stays_luna(self):
         worker = tomllib.loads((AGENTS / "worker.toml").read_text())
-        self.assertEqual(worker["model"], "gpt-6.2-sol")
-        self.assertEqual(worker["model_reasoning_effort"], "low")
+        self.assertEqual(worker["model"], "gpt-6.1-terra")
+        self.assertEqual(worker["model_reasoning_effort"], "medium")
         self.assertEqual(worker["sandbox_mode"], "workspace-write")
         explorer = tomllib.loads((AGENTS / "explorer.toml").read_text())
         self.assertEqual(explorer["model"], "gpt-6-luna")

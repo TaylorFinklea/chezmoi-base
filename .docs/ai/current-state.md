@@ -5,11 +5,11 @@
 
 ## Active work
 
-Both profiles now limit source routing to GPT-6.2 Sol, GPT-6.2 Astra, and
-GPT-6 Luna. Sol leads direct Codex use and handles bounded recovery after
+Both profiles now limit source routing to GPT-6.2 Sol, GPT-6.2 Astra,
+GPT-6.1 Terra (the `worker` role only), and GPT-6 Luna. Sol leads direct Codex use and handles bounded recovery after
 Astra. Astra owns hard implementation and independent review in separate
 sessions. Since 2026-12-07 (source only, not yet pushed or applied), `worker`
-runs Sol at low effort, Luna is the read-only explorer only, and personal
+runs GPT-6.1 Terra, Luna is the read-only explorer only, and personal
 Codex runs dispatched by Claude Code work one bead and plan nothing. Review and activation evidence for this
 source change belongs to `chezmoi-base-ndl`.
 

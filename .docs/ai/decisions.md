@@ -242,17 +242,18 @@ the personal overlay.
 
 **Scope**: Personal rendering only; work rendering is unchanged.
 
-## [2026-12-07] Codex works dispatched beads for Claude; `worker` moves to Sol low
+## [2026-12-07] Codex works dispatched beads for Claude; `worker` moves to Terra
 
 **Decision**: On personal tasks Claude Code orchestrates and dispatches about
 two thirds of beads to Codex with `codex exec` in their own worktrees. A run
 whose assignment starts with `Claude Code dispatch: bead <id>` implements that
 one bead, leaves it uncommitted for Claude's review, and plans nothing; the
 Sol-led setup still applies when Codex is used directly. The `worker` role
-moves from GPT-6 Luna to GPT-6.2 Sol at low effort on both profiles; Luna
-stays the read-only `explorer`. The "Reserve Claude Pro usage" line is dropped.
+moves from GPT-6 Luna to GPT-6.1 Terra at medium effort on both profiles, at
+about half of Sol's usage; Luna stays the read-only `explorer`. Terra is back in
+the allowed Codex model list for this role. The "Reserve Claude Pro usage" line is dropped.
 
 **Scope**: The dispatch section renders on personal only. The `worker` model
 change applies to both profiles, so work routine implementation also moves to
-Sol low.
+Terra.
 
