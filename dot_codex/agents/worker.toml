@@ -1,7 +1,7 @@
 name = "worker"
 description = "Scoped implementation and QA for an approved task."
-model = "gpt-6-luna"
-model_reasoning_effort = "high"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
 sandbox_mode = "workspace-write"
 developer_instructions = """
 Implement only the bounded task in the assignment. Preserve unrelated work and

@@ -32,12 +32,16 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     "and GPT-6 Luna (`gpt-6-luna`) for Codex-side model routing.",
                     rendered,
                 )
-                self.assertIn("GPT-6.2 Sol as the lead for orchestration and planning", rendered)
+                self.assertIn("When Codex is used directly, prefer GPT-6.2 Sol as the lead for orchestration and planning", rendered)
                 self.assertIn("an explicitly selected lead from those three models", rendered)
                 self.assertNotIn("terra", rendered.lower())
                 if role == "personal":
-                    self.assertIn("Use Luna for exploration.", rendered)
-                    self.assertNotIn("Use Luna for exploration and routine implementation", rendered)
+                    self.assertIn("Use Luna for exploration only.", rendered)
+                    self.assertIn("Claude Code dispatch: bead <id>", rendered)
+                    self.assertIn("In that run, Codex is a worker, not a lead", rendered)
+                    self.assertIn("Do not plan, create, split, close, or re-scope Beads", rendered)
+                    self.assertIn("Leave the change uncommitted in the worktree", rendered)
+                    self.assertIn("If Claude Code is rate-limited, finish the bead and wait for its review", rendered)
                     self.assertIn("For bounded personal implementation in an isolated checkout, Claude Code is the usual choice when suitable", rendered)
                     self.assertIn("Where the spawn tool supports model selection", rendered)
                     self.assertIn('native implementation subagent with `agent_type: "default"`, `model: "gpt-6.2-sol"`, and `fork_turns: "none"`', rendered)
@@ -47,10 +51,13 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertIn("except bounded complex tasks assigned to the GPT-6.2 Sol subagent or an agy worker using Gemini 4 Neon or Claude Opus 5.5 with the required Claude Code Opus review", rendered)
                     self.assertIn("Include the task scope, constraints, and checks in the assignment and keep the subagent's work within that scope", rendered)
                 else:
-                    self.assertIn("Use Luna for exploration and routine implementation", rendered)
+                    self.assertIn("Use Luna for exploration only.", rendered)
                     self.assertNotIn("native implementation subagent with", rendered)
-                    self.assertIn("a failed bounded Luna attempt also routes there", rendered)
-                    self.assertIn("Do not require a Luna failure before using Astra", rendered)
+                    self.assertNotIn("Claude Code dispatch", rendered)
+                    self.assertIn("a failed bounded `worker` attempt also routes there", rendered)
+                    self.assertIn("Do not require a `worker` failure before using Astra", rendered)
+                self.assertIn("Routine implementation goes to `worker`, GPT-6.2 Sol at low effort.", rendered)
+                self.assertNotIn("Use Luna for exploration and routine implementation", rendered)
                 self.assertIn("Assign hard or ambiguous implementation directly to GPT-6.2 Astra with `worker_hard`", rendered)
                 self.assertIn("Astra's documented, bounded attempt and focused repair or reasoning retry leave the task unresolved", rendered)
                 self.assertIn("whether or not Astra produced a patch", rendered)
@@ -107,12 +114,13 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertIn('claude --safe-mode --model sonnet --permission-mode plan --tools "Read,Grep,Glob" --no-session-persistence -p', personal)
         self.assertIn("Do not put the diff in command arguments", personal)
         self.assertIn("switch to metered API usage", personal)
-        self.assertIn("Prefer one focused review to preserve Pro usage", personal)
+        self.assertIn("Prefer one focused review to preserve Claude usage", personal)
         self.assertIn("Retry or review repairs only when needed to complete the required review", personal)
         self.assertIn("unavailable, unauthenticated, out of quota", personal)
         self.assertIn("required review remains pending", personal)
         self.assertIn("For bounded personal implementation in an isolated checkout, Claude Code is the usual choice when suitable", personal)
-        self.assertIn("Reserve Claude Pro usage for required reviews", personal)
+        self.assertNotIn("Claude Pro", personal)
+        self.assertNotIn("Pro usage", personal)
         self.assertIn("separate fresh session without an implementation role", personal)
         self.assertNotIn("Claude Code", work)
         self.assertIn("third-party adversarial review is optional only when explicitly authorized for the task", work)
@@ -172,10 +180,19 @@ class CodexReviewPolicyTests(unittest.TestCase):
             "explorer": "gpt-6-luna",
             "planner": "gpt-6.2-sol",
             "reviewer": "gpt-6.2-astra",
-            "worker": "gpt-6-luna",
+            "worker": "gpt-6.2-sol",
             "worker_hard": "gpt-6.2-astra",
             "worker_sol": "gpt-6.2-sol",
         })
+
+    def test_worker_runs_sol_at_low_effort_and_explorer_stays_luna(self):
+        worker = tomllib.loads((AGENTS / "worker.toml").read_text())
+        self.assertEqual(worker["model"], "gpt-6.2-sol")
+        self.assertEqual(worker["model_reasoning_effort"], "low")
+        self.assertEqual(worker["sandbox_mode"], "workspace-write")
+        explorer = tomllib.loads((AGENTS / "explorer.toml").read_text())
+        self.assertEqual(explorer["model"], "gpt-6-luna")
+        self.assertEqual(explorer["sandbox_mode"], "read-only")
 
     def test_native_astra_worker_and_reviewer_are_bounded_and_read_only_as_appropriate(self):
         hard_worker = tomllib.loads((AGENTS / "worker_hard.toml").read_text())
