@@ -5,16 +5,21 @@
 
 ## Active work
 
-Both profiles now limit source routing to GPT-6.2 Sol, GPT-6.2 Astra, and
-GPT-6 Luna. Sol leads and handles bounded recovery after Astra. Astra owns hard
-implementation and independent review in separate sessions. Luna keeps its
-exploration and routine worker roles. Review and activation evidence for this
+Both profiles now limit source routing to GPT-6.2 Sol, GPT-6.2 Astra,
+GPT-6.1 Terra (the `worker` role, and personal Small beads Claude Code
+dispatches with `codex exec`), and GPT-6 Luna. Sol leads direct Codex use and handles bounded recovery after
+Astra. Astra owns hard implementation and independent review in separate
+sessions. Since 2026-12-07 (source only, not yet pushed or applied), `worker`
+runs GPT-6.1 Terra, Luna is the explorer and the `worker_light` role for
+purely mechanical tasks, and personal
+Codex runs dispatched by Claude Code work one bead and plan nothing. Review and activation evidence for this
 source change belongs to `chezmoi-base-ndl`.
 
 Gemini routing through Antigravity (`agy`) is tracked in `chezmoi-base-2rn`,
 with the personal instructions and review skill in `chezmoi-personal-2xq`.
-On personal tasks the Neon plan review is required for material or ambiguous
-work. Since 2026-12-07 the Hydrogen diff review is optional, required only for
+Since 2026-12-07, on personal tasks every plan gets a fresh GPT-6.2 Sol
+review and a Neon plan review (small, clear changes that need no plan skip
+both), and the Hydrogen diff review is optional, required only for
 security-sensitive diffs; the Codex and Claude Code reviews stay required on
 every material diff. `agy` may also take bounded implementation in an isolated
 checkout. The personal Codex instructions with the

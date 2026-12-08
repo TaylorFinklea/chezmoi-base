@@ -241,3 +241,31 @@ while Hydrogen diff reviews added little beyond Astra's. Details are kept in
 the personal overlay.
 
 **Scope**: Personal rendering only; work rendering is unchanged.
+
+## [2026-12-07] Codex works dispatched beads for Claude; `worker` moves to Terra
+
+**Decision**: On personal tasks Claude Code orchestrates and dispatches about
+two thirds of beads to Codex with `codex exec` in their own worktrees. A run
+whose assignment starts with `Claude Code dispatch: bead <id>` implements that
+one bead, leaves it uncommitted for Claude's review, and plans nothing; the
+Sol-led setup still applies when Codex is used directly. The `worker` role
+moves from GPT-6 Luna to GPT-6.1 Terra at medium effort on both profiles, at
+about half of Sol's usage; Luna stays the read-only `explorer`. Terra is back in
+the allowed Codex model list for this role. A new `worker_light` role keeps GPT-6 Luna
+(about 1/25 of Sol's usage) for purely mechanical tasks that a named test or
+lint check proves done; a failed `worker_light` attempt retries on `worker`. The "Reserve Claude Pro usage" line is dropped.
+
+**Scope**: The dispatch section renders on personal only. The `worker` model
+change applies to both profiles, so work routine implementation also moves to
+Terra. On work, a mechanical task now goes to Luna `worker_light`, then Terra
+`worker` on failure, then Astra `worker_hard` after a failed bounded `worker`
+attempt.
+
+## [2026-12-07] Personal plan review on every plan
+
+**Decision**: On personal tasks every plan gets two read-only plan reviews
+before implementation: GPT-6.2 Sol in a fresh session separate from the lead,
+and Gemini 4 Neon through agy. Small, clear changes that need no plan skip
+both. This replaces "material or ambiguous work" as the trigger.
+
+**Scope**: Personal rendering only; work rendering is unchanged.
