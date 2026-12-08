@@ -261,3 +261,11 @@ Terra. On work, a mechanical task now goes to Luna `worker_light`, then Terra
 `worker` on failure, then Astra `worker_hard` after a failed bounded `worker`
 attempt.
 
+## [2026-12-07] Personal plan review on every plan
+
+**Decision**: On personal tasks every plan gets two read-only plan reviews
+before implementation: GPT-6.2 Sol in a fresh session separate from the lead,
+and Gemini 4 Neon through agy. Small, clear changes that need no plan skip
+both. This replaces "material or ambiguous work" as the trigger.
+
+**Scope**: Personal rendering only; work rendering is unchanged.
