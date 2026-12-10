@@ -1,4 +1,8 @@
 return {
+  {
+    "mason-org/mason.nvim",
+    opts = { ensure_installed = { "debugpy" } },
+  },
   -- LSP Configuration
   {
     "neovim/nvim-lspconfig",
@@ -17,7 +21,15 @@ return {
 
       opts.servers = vim.tbl_deep_extend("force", opts.servers or {}, {
         -- Python
-        pyright = {},
+        basedpyright = {
+          settings = {
+            basedpyright = {
+              analysis = {
+                typeCheckingMode = "standard",
+              },
+            },
+          },
+        },
 
         -- Rust
         rust_analyzer = {
