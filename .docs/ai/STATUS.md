@@ -28,7 +28,7 @@ As of 2026-12-11
 ### [done] Shared Zed keybindings and Ruff defaults
 
 ## Needs you
-- Renew OpenCode or configure a provider so an OpenCode lead can run
+- Decide how OpenCode gets GPT-6.3 Astra, which its model list lacks
 - Read simmersmith's new reference notes before that branch is pushed
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
