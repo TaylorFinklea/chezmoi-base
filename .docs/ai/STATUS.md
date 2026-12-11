@@ -19,7 +19,7 @@ As of 2026-12-11
 - One routing section shared by Claude Code, Codex and OpenCode
 - Opus or Astra 6.3 build; Astra 6.3 and Sonnet review every diff
 - Fable only as an Advisor, with your approval
-> Committed; not yet applied on this Mac
+> Live on this Mac; not applied on the work Mac
 
 ## Editors
 ### [done] Neovim Python setup
@@ -28,7 +28,6 @@ As of 2026-12-11
 ### [done] Shared Zed keybindings and Ruff defaults
 
 ## Needs you
-- Approve applying the new routing to this Mac
 - Renew OpenCode or configure a provider so an OpenCode lead can run
 - Read simmersmith's new reference notes before that branch is pushed
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
