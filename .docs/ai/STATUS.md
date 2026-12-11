@@ -15,10 +15,11 @@ As of 2026-12-11
 - Nine repos hold uncommitted changes on feature branches or behind remotes
 - Harness Deck's own old status documents
 - An edit hook that runs the status check automatically
-### [next] Routing and tier wording
-- Advanced, Standard and Light tiers
-- Terra dropped from the model list
-> Agreed text is ready; waits for the dispatch script and ledger
+### [done] Roles and model routing for any lead
+- One routing section shared by Claude Code, Codex and OpenCode
+- Opus or Astra 6.3 build; Astra 6.3 and Sonnet review every diff
+- Fable only as an Advisor, with your approval
+> Committed; not yet applied on this Mac
 
 ## Editors
 ### [done] Neovim Python setup
@@ -27,14 +28,16 @@ As of 2026-12-11
 ### [done] Shared Zed keybindings and Ruff defaults
 
 ## Needs you
+- Approve applying the new routing to this Mac
+- Renew OpenCode or configure a provider so an OpenCode lead can run
 - Read simmersmith's new reference notes before that branch is pushed
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-11 Harness-neutral roles and routing, checked by two evals
 - 2026-12-11 STATUS.md boards and tk live; Beads stores backed up
 - 2026-12-11 Shared Zed keybindings, Ruff defaults, comment shortcut
 - 2026-12-10 Basedpyright and Python debugging in Neovim
-- 2026-12-07 Every personal plan reviewed by Sol and Neon
 
 ## Not verified
 - The status board on a phone and in the light theme

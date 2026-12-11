@@ -284,3 +284,26 @@ stores no one could see. Astra and Neon reviewed the direction and the plan.
 
 **Revisit**: if `tk` cannot answer "what is ready" on a real milestone, or the
 board goes unread.
+
+## [2026-12-11] Harness-neutral roles; Opus leads, Astra 6.3 and Opus build, Fable advises
+
+**Decision**: One routing section, generated from
+`.chezmoitemplates/agent-routing.md` into every harness's instructions,
+applies whichever harness leads. The lead orchestrates and delegates by
+default; an architect from the other family writes plans and Neon reviews
+them; Opus at medium and GPT-6.3 Astra at medium build, split evenly; GPT-6.3
+Astra and Sonnet at high review every material diff in fresh sessions; Fable
+is used only as an Advisor with approval each time. Sol, Terra, GPT-6.2 Astra
+and the security-gated Hydrogen review are retired. Supersedes the
+2026-12-07 plan-review and Codex-dispatch entries.
+
+**Why**: Fable's cost on the shared subscription; GPT-6.3 Astra's larger
+subscription allowance; avoiding lock-in to one harness. In a blind review
+eval of 11 known defects, any Claude reviewer plus Astra caught all 11, Opus
+matched Sonnet, higher effort added nothing, and Neon and Hydrogen added
+nothing once Astra and a Claude reviewer had run. Artificial Analysis is one
+further source for cost against intelligence.
+
+**Revisit**: when the review eval grows past one repository, if Sonnet and
+Opus diverge, or if Astra 6.3 medium proves weaker than Sol at building.
+
