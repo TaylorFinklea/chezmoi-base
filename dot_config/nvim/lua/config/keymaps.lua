@@ -10,3 +10,5 @@ map("n", "<Tab>", "<cmd>tabnext<CR>", { desc = "Next Tab" })
 map("n", "<S-Tab>", "<cmd>tabprevious<CR>", { desc = "Previous Tab" })
 
 map("x", "<leader>/", "gc", { remap = true, desc = "Toggle Comment" })
+map("x", "<Tab>", ">gv", { desc = "Indent Selection" })
+map("x", "<S-Tab>", "<gv", { desc = "Dedent Selection" })
