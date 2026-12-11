@@ -1,7 +1,12 @@
+{{- $role := toString (index .chezmoi.config.data "machine_role") -}}
+{{- if not (or (eq $role "personal") (eq $role "work")) -}}
+{{- fail "Set data.machine_role to personal or work in the active chezmoi configuration." -}}
+{{- end -}}
 ## Adversarial reviews
 
-Use an independent OpenCode subagent for required read-only review when the task calls for review. OpenCode review agents have standing authorization for read-only adversarial review across all repositories, including private repositories, with Codex-equivalent repository context and read-only tool access; do not ask for per-review or per-repository permission, or require packet scrubbing. A separate third-party adversarial review is optional and requires authorization for the task. Keep reviews within the authorized task and read-only unless a separate task authorizes edits. Never print, log, commit, or place credentials in command arguments.
+OpenCode review subagents may add read-only reviews, but "Roles and model routing" below sets the required plan and diff reviews and which providers may receive task content. Keep reviews within the authorized task and read-only, and never print, log, commit, or place credentials in command arguments.
 
+{{ template "agent-routing.md" . }}
 # Project status and handoff
 
 Treat the user as the product manager and the lead agent as the product

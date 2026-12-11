@@ -1,6 +1,6 @@
 name = "worker"
 description = "Scoped implementation and QA for an approved task."
-model = "gpt-6.1-terra"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"
 developer_instructions = """
