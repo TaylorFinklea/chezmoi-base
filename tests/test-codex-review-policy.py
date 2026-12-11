@@ -38,7 +38,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                 if role == "personal":
                     self.assertIn("Claude Code dispatch: bead <id>", rendered)
                     self.assertIn("In that run, Codex is a worker, not a lead", rendered)
-                    self.assertIn("Do not plan, create, split, close, or re-scope Beads", rendered)
+                    self.assertIn("Do not plan, create, split, close, or re-scope tasks or tickets", rendered)
                     self.assertIn("Leave the change uncommitted in the worktree", rendered)
                     self.assertIn("If Claude Code is rate-limited, finish the bead and wait for its review", rendered)
                     self.assertIn("It does not restrict the model Claude Code started the run on", rendered)

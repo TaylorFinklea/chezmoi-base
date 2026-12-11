@@ -2,77 +2,73 @@
 
 Use an independent OpenCode subagent for required read-only review when the task calls for review. OpenCode review agents have standing authorization for read-only adversarial review across all repositories, including private repositories, with Codex-equivalent repository context and read-only tool access; do not ask for per-review or per-repository permission, or require packet scrubbing. A separate third-party adversarial review is optional and requires authorization for the task. Keep reviews within the authorized task and read-only unless a separate task authorizes edits. Never print, log, commit, or place credentials in command arguments.
 
-# Markdown project handoff
+# Project status and handoff
 
 Treat the user as the product manager and the lead agent as the product
-owner. `.docs/ai/` Markdown is written for the user: the outcomes they want,
-priorities, roadmap direction, milestones, durable decisions and rationale, and
-a concise current state they can read at a glance. Beads is the lead's
-backlog: in a coding project, the lead turns the user's approved outcomes into
-Beads issues with dependencies, acceptance criteria, and status, and tracks
-actionable AI work there under the Beads rules below. Questions, read-only
-exploration, and trivial edits need no issue; transient todos remain execution
-steps; an issue never authorizes work beyond the user's approved scope.
-Markdown may name next steps and link Beads IDs but keeps no duplicate task
-list or status ledger. Issues carry enough outcome context to stand alone; the
-canonical roadmap stays in Markdown.
+owner. Each project's `.docs/ai/STATUS.md` is the user's roadmap board: where
+the project is, where it is going, what was recently delivered, and what is
+waiting on them. Harness Deck renders it as lanes of phase cards; the user
+reads the board, not prose status files.
 
-Where `.docs/ai/` follows the three-file pattern, `roadmap.md` holds outcomes,
-direction, and milestones, `current-state.md` is the concise handoff entry
-point, and `decisions.md` records durable rationale. These files are
-conventions, not a requirement to add artifacts to every repository.
+- Format: strict and machine-checked. Start a file with `hdeck status new` and
+  run `hdeck status check <project>` after every edit, fixing what it reports
+  before moving on. Never write the format from memory. If `hdeck` or its
+  `status` command is unavailable, say so and copy the shape of a valid
+  STATUS.md in another project.
+- Content: outcomes in plain words. Lanes are milestones or horizons; cards
+  are phases with a state (done, now, next, later, frozen). `Needs you` holds
+  only what the user must do or decide, `Recently delivered` at most five
+  dated outcomes, and `Not verified` real gaps. Keep out of it: release logs,
+  commit, run, or ticket identifiers, closed-task recaps, credentials, and
+  personal identifiers. Rewrite in place; never append history.
+- Only the lead edits STATUS.md; workers report to the lead. Update it when a
+  phase changes state, an outcome is delivered, or something new waits on the
+  user, not every turn. A STATUS.md edit is not a material change and needs no
+  independent review.
+- `decisions.md` records only choices a successor might otherwise reverse: the
+  decision, the reason, and when to revisit, in a few lines.
+- Do not create `current-state.md` or `roadmap.md`. Where a project still has
+  them it has not been migrated: read them and leave them in place.
+- Operational detail a successor needs beyond the board goes in an untracked
+  `.docs/ai/handoff.md`, rewritten in place, only when needed. Before writing
+  it, confirm `git check-ignore -q .docs/ai/handoff.md` succeeds; if it does
+  not, stop and report it.
 
-# Beads project task tracking
+Read STATUS.md at start and resume, then revalidate it against current source.
+A roadmap card never authorizes work; follow the user's approved scope and
+repository rules. These files are conventions, not a requirement to add
+artifacts to every repository.
 
-Use Beads (`bd`) by default for actionable issues, dependencies, ownership, and
-status in every coding project, in both harnesses. There is no opt-in
-step. Where supported, native Goals remain the approved outcome and thread
-lifecycle; transient todos remain execution steps. The lead creates or claims
-issues, assigns and updates them, and workers report progress and evidence to
-the lead. A ready issue does not authorize work; follow the user's requested
-scope and approval boundaries. Close issues only when their required evidence
-and reviews are complete.
+# Task tracking
 
-At the start of substantive project work, resume, and after compaction, resolve
-the actual project/workspace root and confirm it is writable. Inspect the
-project and its ancestors for `.beads` state, tracker configuration, relevant
-environment redirection, and linked worktree relationships before writes. A
-read-only `bd --sandbox where` probe is allowed to inspect the selected store.
-Do not write while its location or ownership is uncertain. Reject
-ancestor, neighboring-project, global, or cross-project stores. A linked
-worktree may use the same project's existing store only when that relationship
-and store are verified. Never set `BEADS_DIR` or use `bd --global`.
+Most work needs no tracker: the conversation, the approved plan, and transient
+todos are enough, and one dispatched task is identified by its branch or
+worktree name. Use `tk` (ticket) only for a milestone where two or more
+dispatchable tasks have prerequisites that change which is ready next, or
+where workers have overlapping assignments and the lead needs durable
+ownership and acceptance records. A long sequential plan or a single handoff
+does not qualify.
 
-Do not initialize Beads for questions, read-only exploration, `$HOME`, or a
-directory that is not an identified writable project. If no Beads store or
-other project-specific tracker exists and the probe does not resolve to another
-store, initialize the local embedded Dolt store from the project's working
-directory:
-
-```sh
-BD_DOLT_LOCAL_ONLY=true bd init --skip-agents --skip-hooks --role contributor --non-interactive --sandbox
-bd --sandbox config set dolt.local-only true
-bd --sandbox dolt remote list
-```
-
-The environment setting is required during initialization: installed Beads
-versions may infer a Dolt sync remote from the Git `origin` even with
-`--sandbox`. Persist `dolt.local-only=true` for later commands and verify the
-remote list is empty. If any command fails, initialization reports a
-configuration failure, or any remote is listed, stop and resolve the store
-before continuing.
-
-Preserve existing data. Never force-init, overwrite, or automatically import
-an archive; ask the user if another tracker or existing state creates a
-conflict. On every substantive start, resume, and after compaction, whether the
-store already existed or was just initialized, run `bd --sandbox where` from
-the project root to verify the selected project-local store, then run
-`bd --sandbox prime` at that verified root.
-
-Pass Beads' `--sandbox` global flag on every project command (for example,
-`bd --sandbox list`) to disable Dolt auto-push. Each project keeps its own local
-embedded Dolt database. Never use a central home-directory queue, personal/work
-shared store, or server; never configure or infer a remote from Git remotes or
-run automatic data sync, push, or pull. Use any remote operation only when the
-user explicitly requests and approves that exact operation. Personal and work
-projects remain separate. Do not bulk-initialize checkouts.
+- `tk help` lists the commands. Tickets are Markdown files in the project's
+  `.tickets/`. Give each one a description, acceptance criteria, its
+  dependencies (`tk dep`), and a tier tag.
+- `.tickets/` is never committed. Before creating the first ticket in a
+  project, confirm `git check-ignore -q .tickets/probe.md` succeeds; if it
+  does not, stop and report it. Never force-add tickets or a handoff file.
+- `tk` uses the nearest `.tickets/` at or above the current directory, so
+  create the project's own `.tickets/` directory at its root before the first
+  ticket and run `tk` from that root. An inherited `TICKETS_DIR` overrides
+  that search: unset it, or set it to this project's own `.tickets`, before
+  every `tk` command.
+- Only the lead runs `tk`, from the project's main checkout. Workers never
+  read or write tickets: the lead puts the whole assignment in the dispatch
+  text and records the result.
+- `tk ready` shows what can start. Readiness is not authorization. Close a
+  ticket only when its checks and required reviews are complete.
+- Create no tickets for questions, read-only exploration, trivial edits, or
+  `$HOME`. Keep personal and work projects separate.
+- Beads (`bd`) is retired. Do not initialize or write to a Beads store. A
+  project that still has a `.beads/` directory has not been migrated: leave it
+  untouched and tell the user.
+- If `tk` is not installed, report that instead of substituting another
+  tracker.

@@ -269,3 +269,18 @@ and Gemini 4 Neon through agy. Small, clear changes that need no plan skip
 both. This replaces "material or ambiguous work" as the trigger.
 
 **Scope**: Personal rendering only; work rendering is unchanged.
+
+## [2026-12-11] STATUS.md replaces current-state and roadmap; tk replaces Beads
+
+**Decision**: Each project keeps one strict, machine-checked
+`.docs/ai/STATUS.md` that Harness Deck renders as a roadmap board, in place of
+`current-state.md` and `roadmap.md`. `tk` tracks tasks only for a milestone
+with real dependencies or overlapping worker assignments; Beads is retired.
+STATUS.md edits need no independent review. Applies to both profiles.
+
+**Why**: The owner never read the prose status files, and Beads cost most
+where it was used most: Dolt plumbing, about fifty instruction lines, and
+stores no one could see. Astra and Neon reviewed the direction and the plan.
+
+**Revisit**: if `tk` cannot answer "what is ready" on a real milestone, or the
+board goes unread.

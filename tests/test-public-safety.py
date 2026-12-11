@@ -99,6 +99,123 @@ class PublicSafetyScannerTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(output, ".private-note: git-remote\n")
 
+    def test_skips_ignored_untracked_tickets_and_handoff(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            init_git_repo(root, ".tickets/\n.docs/ai/handoff.md\n.private-note\n")
+            tickets = root / ".tickets"
+            tickets.mkdir()
+            (tickets / "t-1.md").write_text(unsafe_git_remote())
+            docs = root / ".docs" / "ai"
+            docs.mkdir(parents=True)
+            (docs / "handoff.md").write_text(unsafe_git_remote())
+            (root / ".private-note").write_text(unsafe_git_remote())
+
+            code, output = scan_output_from_root(root)
+
+        self.assertEqual(code, 1)
+        self.assertEqual(output, ".private-note: git-remote\n")
+
+    def test_scans_force_staged_ticket_and_handoff(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            init_git_repo(root, ".tickets/\n.docs/ai/handoff.md\n")
+            tickets = root / ".tickets"
+            tickets.mkdir()
+            (tickets / "t-1.md").write_text(unsafe_git_remote())
+            docs = root / ".docs" / "ai"
+            docs.mkdir(parents=True)
+            (docs / "handoff.md").write_text(unsafe_git_remote())
+            subprocess.run(
+                ["git", "add", "-f", ".tickets/t-1.md", ".docs/ai/handoff.md"],
+                cwd=root,
+                check=True,
+            )
+
+            code, output = scan_output_from_root(root)
+
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            output,
+            ".docs/ai/handoff.md: git-remote\n"
+            ".docs/ai/handoff.md: tracked-local-state\n"
+            ".tickets/t-1.md: git-remote\n"
+            ".tickets/t-1.md: tracked-local-state\n",
+        )
+
+    def test_rejects_staged_ticket_whose_working_copy_is_gone_or_clean(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            init_git_repo(root, ".tickets/\n.docs/ai/handoff.md\n")
+            tickets = root / ".tickets"
+            tickets.mkdir()
+            (tickets / "t-1.md").write_text("private prose with no pattern")
+            docs = root / ".docs" / "ai"
+            docs.mkdir(parents=True)
+            (docs / "handoff.md").write_text(unsafe_git_remote())
+            subprocess.run(
+                ["git", "add", "-f", ".tickets/t-1.md", ".docs/ai/handoff.md"],
+                cwd=root,
+                check=True,
+            )
+            (tickets / "t-1.md").unlink()
+            (docs / "handoff.md").write_text("cleaned")
+
+            code, output = scan_output_from_root(root)
+
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            output,
+            ".docs/ai/handoff.md: tracked-local-state\n"
+            ".tickets/t-1.md: tracked-local-state\n",
+        )
+
+    def test_nested_scan_root_ignores_parent_index_and_bad_index_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            init_git_repo(root)
+            tickets = root / ".tickets"
+            tickets.mkdir()
+            (tickets / "t-1.md").write_text("private prose")
+            subprocess.run(["git", "add", "-f", ".tickets/t-1.md"], cwd=root, check=True)
+            nested = root / "scripts"
+            nested.mkdir()
+            (nested / "ok.txt").write_text("fine")
+
+            code, output = scan_output_from_root(nested)
+            self.assertEqual((code, output), (0, ""))
+
+            (root / ".git" / "index").write_bytes(b"not an index")
+            code, output = scan_output_from_root(root)
+
+        self.assertEqual(code, 1)
+        self.assertIn(".: unreadable-index\n", output)
+
+    def test_scans_unignored_tickets_and_passes_when_only_local_state_exists(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            init_git_repo(root)
+            tickets = root / ".tickets"
+            tickets.mkdir()
+            (tickets / "t-1.md").write_text(unsafe_git_remote())
+
+            code, output = scan_output_from_root(root)
+
+        self.assertEqual(code, 1)
+        self.assertEqual(output, ".tickets/t-1.md: git-remote\n")
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            init_git_repo(root, ".tickets/\n")
+            tickets = root / ".tickets"
+            (tickets / "sub").mkdir(parents=True)
+            (tickets / "sub" / "t-2.md").write_text(unsafe_git_remote())
+
+            code, output = scan_output_from_root(root)
+
+        self.assertEqual(code, 0)
+        self.assertEqual(output, "")
+
     def test_scans_force_staged_ignored_root_beads_file(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

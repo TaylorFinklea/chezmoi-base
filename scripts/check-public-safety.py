@@ -230,10 +230,16 @@ def text_rules(contents):
     return rules
 
 
-def ignored_untracked_root_beads_files(root):
-    """Return ignored, untracked files under a repository-root .beads directory.
+LOCAL_STATE_DIRS = {".beads", ".tickets"}
+LOCAL_HANDOFF_FILE = Path(".docs/ai/handoff.md")
 
-    Local Beads stores are deliberately kept out of source control. Only omit
+
+def ignored_untracked_root_beads_files(root):
+    """Return ignored, untracked local agent-state files at the repository root.
+
+    Covers a root .tickets directory (tk tickets), a root .beads directory
+    (a Beads store not yet migrated), and .docs/ai/handoff.md. These are
+    deliberately kept out of source control. Only omit
     these exact ignored paths when scanning the Git worktree root; non-Git and
     nested scan roots retain the normal full-tree scan. Tracked or force-staged
     files are not returned by `git ls-files --others` and remain scan targets.
@@ -281,6 +287,8 @@ def ignored_untracked_root_beads_files(root):
                 "-z",
                 "--",
                 ":(top,literal).beads",
+                ":(top,literal).tickets",
+                ":(top,literal).docs/ai/handoff.md",
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -297,9 +305,70 @@ def ignored_untracked_root_beads_files(root):
         if not raw_path:
             continue
         relative_path = Path(os.fsdecode(raw_path))
-        if relative_path.parts and relative_path.parts[0] == ".beads":
+        if relative_path.parts and relative_path.parts[0] in LOCAL_STATE_DIRS:
+            paths.add(relative_path)
+        elif relative_path == LOCAL_HANDOFF_FILE:
             paths.add(relative_path)
     return paths
+
+
+def tracked_local_state_paths(root):
+    """Return index paths under a root .tickets directory or the handoff file.
+
+    Tickets and handoff notes are local agent state and never belong in a
+    commit. Git commits the index, not the working tree, so this names any
+    such path the index holds, whatever its working copy looks like now.
+
+    Only a scan of the Git worktree root consults the index; a non-Git or
+    nested scan root returns no paths. At a worktree root an unreadable index
+    is reported rather than treated as empty, so the check fails closed.
+    Returns (paths, index_readable).
+    """
+    env = {
+        name: value
+        for name, value in os.environ.items()
+        if not name.startswith("GIT_") or name == "GIT_INDEX_FILE"
+    }
+    try:
+        top_level = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=False,
+            env=env,
+        )
+    except OSError:
+        return set(), True
+    if top_level.returncode != 0:
+        return set(), True
+    try:
+        if Path(os.fsdecode(top_level.stdout).strip()).resolve() != root.resolve():
+            return set(), True
+    except (OSError, ValueError):
+        return set(), True
+    try:
+        tracked = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(root),
+                "ls-files",
+                "--cached",
+                "-z",
+                "--",
+                ":(top,literal).tickets",
+                ":(top,literal).docs/ai/handoff.md",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=False,
+            env=env,
+        )
+    except OSError:
+        return set(), False
+    if tracked.returncode != 0:
+        return set(), False
+    return {os.fsdecode(raw) for raw in tracked.stdout.split(b"\0") if raw}, True
 
 
 def scan(root):
@@ -316,6 +385,10 @@ def scan(root):
         print(".: unreadable-root")
         return 1
     ignored_beads_files = ignored_untracked_root_beads_files(root)
+    tracked_local_state, index_readable = tracked_local_state_paths(root)
+    violations.update((path, "tracked-local-state") for path in tracked_local_state)
+    if not index_readable:
+        violations.add((".", "unreadable-index"))
 
     def record_walk_error(error):
         filename = getattr(error, "filename", None)
