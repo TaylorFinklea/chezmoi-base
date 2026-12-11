@@ -6,18 +6,19 @@ As of 2026-12-11
 - Claude leads; Codex builds in worktrees
 - Sol and Neon review every plan
 > In source since December 7; not applied on the work Mac
-### [now] STATUS.md and tk standard
+### [done] STATUS.md and tk standard
 - One STATUS.md per project replaces current-state and roadmap
 - tk replaces Beads for work with dependencies
-- Harness Deck shows a status board per project
-> Board built; three canary boards wait for your look
+- Harness Deck 0.2.19 shows a status board per project
+> Live on this Mac; 31 projects have a board
+### [now] Finish the migration
+- Nine repos hold uncommitted changes on feature branches or behind remotes
+- Harness Deck's own old status documents
+- An edit hook that runs the status check automatically
 ### [next] Routing and tier wording
 - Advanced, Standard and Light tiers
 - Terra dropped from the model list
-> Drafted in another session; lands with the standard above
-### [next] Migrate the remaining repos
-- 28 repos after the three canaries
-- Open Beads work moves to tk; stores are backed up, not deleted
+> Agreed text is ready; waits for the dispatch script and ledger
 
 ## Editors
 ### [done] Neovim Python setup
@@ -26,13 +27,15 @@ As of 2026-12-11
 ### [done] Shared Zed keybindings and Ruff defaults
 
 ## Needs you
-- Look at the three canary boards in Harness Deck
-- Authorize the live apply once the new instructions are committed
+- Read simmersmith's new reference notes before that branch is pushed
+- Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-11 STATUS.md boards and tk live; Beads stores backed up
 - 2026-12-11 Shared Zed keybindings, Ruff defaults, comment shortcut
 - 2026-12-10 Basedpyright and Python debugging in Neovim
 - 2026-12-07 Every personal plan reviewed by Sol and Neon
 
 ## Not verified
+- The status board on a phone and in the light theme
 - Work-machine activation of the routing changes
