@@ -8,3 +8,5 @@ local map = vim.keymap.set
 map("n", "<Tab>", "<cmd>tabnext<CR>", { desc = "Next Tab" })
 -- Previous Vim tab
 map("n", "<S-Tab>", "<cmd>tabprevious<CR>", { desc = "Previous Tab" })
+
+map("x", "<leader>/", "gc", { remap = true, desc = "Toggle Comment" })
