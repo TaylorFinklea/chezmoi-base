@@ -1,5 +1,5 @@
 # chezmoi-base status
-As of 2026-12-11
+As of 2026-12-12
 
 ## Agent workflow
 ### [done] Codex works dispatched tasks for Claude
@@ -28,7 +28,6 @@ As of 2026-12-11
 ### [done] Shared Zed keybindings and Ruff defaults
 
 ## Needs you
-- Decide how OpenCode gets GPT-6.3 Astra, which its model list lacks
 - Read simmersmith's new reference notes before that branch is pushed
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
