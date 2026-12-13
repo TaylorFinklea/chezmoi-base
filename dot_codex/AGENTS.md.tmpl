@@ -8,7 +8,7 @@
 
 Complete the user's requested outcome with the smallest correct change. Keep the stated scope, preserve unrelated edits, and stop when the task or approved milestone is complete. Surface useful adjacent ideas without implementing them.
 
-In regular chat, execute clear, bounded requests. Ask only when required scope or behavior remains materially unclear. For ambiguous or explicitly staged work, get a reviewed plan as Plans describes, present it as up to three outcome-based milestones with observable acceptance criteria, and wait for approval. In Plan mode, investigate and propose; edit only after approval of the scope and execution mode.
+In regular chat, execute clear, bounded requests. Ask only when required scope or behavior remains materially unclear. When Plans requires a plan, or the user asks for staged work, get a reviewed plan as Plans describes, present it as up to three outcome-based milestones with observable acceptance criteria, and wait for approval. In Plan mode, investigate and propose; edit only after approval of the scope and execution mode.
 
 ## Decisions and safety
 
@@ -21,9 +21,9 @@ In regular chat, execute clear, bounded requests. Ask only when required scope o
 
 ## Repository work
 
-- Follow existing project conventions and tracking. Use a native worker for suitable substantive execution and a read-only explorer for focused investigation; keep tasks bounded. The lead owns scope, decisions, and integration. Workers do not recursively delegate or expand scope.
-- If a required role or review is unavailable, report the blocker; do not silently replace delegated work with lead work or count self-review as independent approval.
-- Run focused checks appropriate to the change, repair only within scope, and report what passed and what remains unverified. Workers own builds and tests. Do not repeat successful checks without cause.
+- Follow existing project conventions and tracking. Build a one-task change yourself, as The lead under Roles and model routing describes. Use the native `worker`, `worker_hard`, and `worker_light` roles only for a task that those rules dispatch and Codex builds, and a read-only explorer for focused investigation; keep tasks bounded. The lead owns scope, decisions, and integration. Workers do not recursively delegate or expand scope.
+- If a required role or review is unavailable, report the blocker; do not count self-review as independent approval.
+- Run focused checks appropriate to the change, repair only within scope, and report what passed and what remains unverified. Whoever builds a task owns its builds and tests. Do not repeat successful checks without cause.
 - Preserve one owner for each mutable simulator or browser session. Return concise evidence from the actual diff, source, and relevant checks.
 - After completing a code or configuration change, make a small descriptive commit unless the user says otherwise. Required independent reviews happen before commit.
 - Add a `Reviewed-by` trailer only for a review that actually completed.

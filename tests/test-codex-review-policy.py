@@ -40,7 +40,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertEqual(rendered.count(END), 1)
                     self.assertIn(expected, rendered)
                     self.assertNotIn("### Work content", rendered)
-                    self.assertEqual("Ollama Cloud overflow" in rendered, role == "personal")
+                    self.assertNotIn("Ollama", rendered)
                     self.assertNotIn("{{", rendered)
                     for token in RETIRED:
                         self.assertNotIn(token, rendered.lower())
@@ -48,21 +48,57 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     for name in ("GPT-6.2 Sol", "GPT-6.2 Astra", "GPT-6.1 Terra"):
                         self.assertIn(name, never)
                         self.assertEqual(rendered.count(name), 1)
-                    self.assertIn("at most 20 added plus deleted lines", rendered)
-                    self.assertIn("the next task goes to the lane with fewer of the last 20", rendered)
+                    for sentence in (
+                        "- The lead builds a change itself when it is one task, and builds every task it does not "
+                        "dispatch, one after another, including its builds and tests. It dispatches implementers, each "
+                        "in its own worktree, when approved work splits into tasks that can run at the same time, when a "
+                        "task needs isolation from the lead's checkout, when the other provider is the better builder as "
+                        "Models describes, or when the user asks for a worker to build it.",
+                        "- The user asks every lead to dispatch the architect, the reviewers, read-only explorers, and "
+                        "those implementers as these rules require. This is the explicit request a harness needs before "
+                        "it spawns subagents or background workers; do not wait to be asked again.",
+                        "Only a local lead dispatches workers or commits, because only it can run the other harnesses' "
+                        "CLIs; workers still edit their own worktrees.",
+                        "They are frozen until 2027-03-15: change them before then only for a failure recorded in "
+                        "chezmoi-base's `decisions.md`.",
+                        "The lead's own family builds by default, whether the lead builds the task or dispatches it: "
+                        "Opus 5.5 for Advanced and Standard and Haiku 5.5 for Light under a Claude lead; GPT-6.3 Astra "
+                        "for Advanced and Standard and Luna for Light under an OpenAI lead. A lead on any other "
+                        "model builds its own one-task changes, unless that model is Gemini or on the Never list, and "
+                        "dispatches to either provider. The lead may give a task to "
+                        "the other provider when parallelism, independent execution, task suitability, or usage "
+                        "conservation makes that beneficial, and does so when the user asks.",
+                        "There is no lane balancing and no assignment tracking.",
+                        "Gemini takes no implementation.",
+                        "A failed task returns to the lead with its evidence.",
+                        "- No tier: Fable 5.2, which is used only as the Advisor.",
+                        "Report permission, authentication, and tool failures instead of switching models.",
+                        "Cloud threads (Claude Projects threads and claude.ai/code sessions) may research, plan, and "
+                        "review, but never implement or commit.",
+                        "- Do not dispatch other agents, plan or split work (unless you are the architect, whose task is "
+                        "the plan), create or change tickets, edit STATUS.md, create goals, or commit.",
+                        "The lead may propose it for the hardest architecture problems (Fable at medium) or to escalate "
+                        "a risky diff review (Fable at high), and uses it only after the user approves that use.",
+                        "- Any other provider needs the user's explicit approval.",
+                    ):
+                        self.assertIn(sentence, expected)
+                        self.assertIn(sentence, rendered)
+                    for stale in ("at most 20 added plus deleted lines", "lane with fewer of the last 20",
+                                  "### Who builds", "### Model tiers", "### Roles\n", "retries once at the next tier",
+                                  "the other lane takes its tasks", "lane counting", "Gemini 4 Hydrogen",
+                                  "Implementers are Claude models by default", "Codex builds when Claude is out of quota",
+                                  "Claude builds by default"):
+                        self.assertNotIn(stale, rendered)
                     self.assertIn("Dispatched <role>: task <id> (tier: <tier>, lane: <lane>)", rendered)
-                    self.assertIn("| Architect | Writes the plan or design for work that needs one | The lead's own family "
-                                  "at xhigh, in a fresh subagent: Opus 5.5 under a Claude lead (Claude Code, or OpenCode on "
-                                  "a Claude model), GPT-6.3 Astra under an OpenAI lead (Codex, or OpenCode on an OpenAI "
-                                  "model), GPT-6.3 Astra under any other lead |", rendered)
-                    self.assertIn("| Plan reviewers | Adversarial review of the plan, in parallel | The two families that did "
-                                  "not write the plan: GPT-6.3 Astra at high and Gemini 4 Neon (`gemini-4-neon-high`) for an "
-                                  "Opus plan; Opus 5.5 at high and Gemini 4 Neon for an Astra plan |", rendered)
                     self.assertNotIn("| Plan reviewer |", rendered)
+                    self.assertNotIn("| Plan reviewers |", rendered)
                     self.assertNotIn("The family that is not leading", rendered)
-                    self.assertIn("Gemini 4 Neon as one of the two plan reviewers, and for diff review only to fill a missing "
-                                  "slot, never implementation.", rendered)
+                    self.assertIn("- Advanced: Opus 5.5 or GPT-6.3 Astra (`gpt-6.3-astra`) at high.", rendered)
+                    self.assertIn("Writing new code, tests, or prose is never Light, however clear the specification.",
+                                  rendered)
+                    self.assertNotIn("one of the two plan reviewers", rendered)
                     self.assertIn("(unless you are the architect, whose task is the plan)", rendered)
+                    self.assertIn("An architect, reviewer, or advisor changes no files.", rendered)
                     self.assertIn("Dispatched agents get the same access as a native Claude Code subagent, with no sandbox, "
                                   "unless their command says otherwise.", rendered)
                     self.assertNotIn("Every dispatched agent gets the same access", rendered)
@@ -89,64 +125,92 @@ class CodexReviewPolicyTests(unittest.TestCase):
                                   "afterward.", agy)
                     self.assertIn("- A Codex lead must run with `danger-full-access`, set in its own configuration, so it "
                                   "can start the other CLIs.", dispatching)
+                    self.assertIn("Never put credentials in it.", dispatching)
+                    self.assertIn("- An OpenCode lead may use OpenCode's own agents for implementation, with a model and "
+                                  "effort these rules allow and the same assignment line; under an OpenCode lead, the "
+                                  "architect, the plan reviews, the diff reviews, and the Advisor always use the commands "
+                                  "above, so their safeguards and acceptance checks apply.", dispatching)
                     for flag in ("-s read-only", "--safe-mode", "--permission-mode plan",
                                  "--permission-mode acceptEdits", "--allowedTools", "--sandbox", "--mode plan"):
                         self.assertNotIn(flag, rendered)
-                    sandboxed = [line for line in rendered.splitlines() if "-s workspace-write" in line]
-                    if role == "personal":
-                        self.assertEqual(len(sandboxed), 1)
-                        self.assertTrue(sandboxed[0].startswith("- Ollama Cloud overflow, when both lanes are saturated: "
-                                                                "`codex exec -p ollama-worker -s workspace-write -C <worktree>"),
-                                        sandboxed[0])
-                        self.assertIn("It stays sandboxed because its models are the least trusted; everything else runs "
-                                      "without a sandbox, as Dispatching describes.", sandboxed[0])
-                    else:
-                        self.assertEqual(sandboxed, [])
+                    self.assertEqual([line for line in rendered.splitlines() if "-s workspace-write" in line], [])
                     self.assertIn("Use the subscription sign-in only: never an API key or metered API usage", rendered)
                     self.assertIn("An implementer leaves its change uncommitted", rendered)
                     plans = rendered.split("### Plans\n", 1)[1].split("\n### ", 1)[0]
                     for sentence in (
-                        "The architect always writes the plan, in a fresh subagent, and both plan reviewers review it, "
-                        "in parallel, each in a fresh read-only session.",
+                        "A plan is required for security-sensitive changes, for changes to persistent data or external "
+                        "systems, and when the user asks for a plan or for staged work.",
+                        "Everything else starts without one; the lead still asks before any decision that would "
+                        "materially affect behavior, scope, security, data, or external state.",
+                        "The architect writes it in a fresh subagent at xhigh, from the lead's own family: Opus 5.5 "
+                        "under a Claude lead (Claude Code, or OpenCode on a Claude model), GPT-6.3 Astra under an OpenAI "
+                        "lead (Codex, or OpenCode on an OpenAI model), GPT-6.3 Astra under any other lead.",
+                        "One fresh read-only session from the other family reviews it: GPT-6.3 Astra at high for an "
+                        "Opus plan, Opus 5.5 at high for an Astra plan.",
                         "The lead checks each finding against source, adopts it or rejects it with a one-line reason, "
                         "revises the plan, and asks the user to approve it.",
-                        "If one plan reviewer's provider is out of quota, the lead asks the user whether to go ahead on "
-                        "the other review or wait.",
-                        "For work-task content without the user's approval for other providers, Providers below applies "
-                        "to plan review as it does to diff review: the lead's own provider fills both plan-review slots "
-                        "in fresh read-only sessions, and the lead tells the user the plan had no cross-family review.",
+                        "If the required plan review cannot be filled, implementation does not start and the lead "
+                        "reports it as blocked.",
                     ):
                         self.assertIn(sentence, plans)
                     for stale in ("Neon reviews it", "short plan", "write a plan itself", "goes ahead",
-                                  "Providers below still decides who may review"):
+                                  "Providers below still decides who may review", "both plan reviewers",
+                                  "ambiguous work", "more than three tasks", "go ahead on the other review"):
                         self.assertNotIn(stale, rendered)
-                    self.assertIn("| Diff reviewer | Findings-only review of a material diff before commit | "
-                                  "GPT-6.3 Astra at high, and Claude Opus 5.5 at medium |", rendered.splitlines())
+                    self.assertNotIn("| Diff reviewer |", rendered)
                     diff_review = rendered.split("### Diff review\n", 1)[1].split("\n### ", 1)[0]
-                    self.assertIn("Each material task's final diff gets two reviews before its first commit, each in a "
-                                  "fresh read-only session with no implementation role: GPT-6.3 Astra at high, "
-                                  "and Opus 5.5 at medium.", diff_review)
-                    self.assertIn("If one provider is out of quota, Neon fills its review slot; for work-task content, Providers below decides who fills it instead.", diff_review)
-                    self.assertIn("If a required review cannot be filled, the change stays uncommitted "
-                                  "and is reported as blocked.", diff_review)
+                    for sentence in (
+                        "Each material change's final diff gets one review before its first commit, in a fresh read-only "
+                        "session with no implementation role, from the family that did not build it: GPT-6.3 Astra at "
+                        "high for Claude-built work, Opus 5.5 at medium for Codex-built work.",
+                        "A security-sensitive change gets both, and so does a change both families built or one built "
+                        "by any other model.",
+                        "Re-review material changes introduced by repairs or integration before committing.",
+                        "If the reviewing provider is out of quota, Gemini 4 Neon (`gemini-4-neon-high`) fills that one "
+                        "slot; a change that needs both reviews while both providers are out of quota is blocked.",
+                        "For work-task content, Providers decides instead: a provider the user has not approved for that "
+                        "task never reviews it, Neon included.",
+                        "Where the reviewing provider is not approved, the lead's own provider fills that review in its "
+                        "own fresh read-only session, Opus 5.5 at medium or GPT-6.3 Astra at high, and the lead tells "
+                        "the user whenever a change was committed without a cross-family review.",
+                        "- A material change alters executable behavior, agent instructions, security controls, or data "
+                        "semantics.",
+                        "Independence means a fresh session, so the model that implemented may review in a new one.",
+                        "The same fallbacks apply to the plan reviewer, at high.",
+                        "If a required review cannot be filled, the change stays uncommitted and is reported as blocked.",
+                    ):
+                        self.assertIn(sentence, diff_review)
+                    for stale in ("two reviews", "A Light task needs one review"):
+                        self.assertNotIn(stale, rendered)
                     providers = rendered.split("### Providers\n", 1)[1].split(END, 1)[0]
+                    self.assertIn("- These provider rules override every default and fallback above, including the lead's "
+                                  "choice of the other provider as implementer and Gemini as the fallback reviewer.",
+                                  providers)
                     self.assertIn("OpenCode review agents may add read-only reviews beyond the required ones. They have standing", providers)
                     self.assertIn("across all repositories", providers)
                     self.assertIn("packet scrubbing", providers)
-                    self.assertIn("Without it, the lead's own provider fills every role it can, including both plan reviews "
-                                  "and both diff reviews", providers)
+                    self.assertIn("Without it, the lead's own provider fills every role it can, including implementation, "
+                                  "the plan review, and every diff review", providers)
                     self.assertIn("Apart from those OpenCode review agents, work-task content goes to a provider other than the lead's own only "
                                   "with the user's explicit approval for that task, on any machine.", providers)
                     if role == "personal":
                         self.assertIn("On personal tasks, the lead may send personal-task plans, diffs, and tasks "
-                                      "to Claude Code, Codex, Antigravity, and the Ollama Cloud workers above", providers)
+                                      "to Claude Code, Codex, and Antigravity, as these rules route them", providers)
                     else:
                         self.assertNotIn("On personal tasks,", rendered)
-                        self.assertNotIn("Ollama Cloud", rendered)
                     if template == CODEX:
-                        self.assertIn("For ambiguous or explicitly staged work, get a reviewed plan as Plans describes, "
-                                      "present it as up to three outcome-based milestones with observable acceptance "
-                                      "criteria, and wait for approval.", rendered)
+                        self.assertIn("When Plans requires a plan, or the user asks for staged work, get a reviewed plan as "
+                                      "Plans describes, present it as up to three outcome-based milestones with observable "
+                                      "acceptance criteria, and wait for approval.", rendered)
+                        self.assertIn("Build a one-task change yourself, as The lead under Roles and model routing "
+                                      "describes.", rendered)
+                        self.assertIn("Whoever builds a task owns its builds and tests.", rendered)
+                        self.assertIn("- Never print, log, commit, or place credentials in command arguments.", rendered)
+                        self.assertIn("If a required role or review is unavailable, report the blocker; do not count "
+                                      "self-review as independent approval.", rendered)
+                        for stale in ("Workers own builds and tests.", "silently replace delegated work with lead work",
+                                      "For ambiguous or explicitly staged work"):
+                            self.assertNotIn(stale, rendered)
                         self.assertIn("Add a `Reviewed-by` trailer only for a review that actually completed.", rendered)
                         decisions = rendered.split("## Decisions and safety\n", 1)[1].split("\n## ", 1)[0]
                         self.assertIn("- Do not push, merge, publish, deploy, send communications, purchase, "
@@ -213,7 +277,9 @@ class CodexReviewPolicyTests(unittest.TestCase):
         planner_instructions = " ".join(planner["developer_instructions"].split())
         self.assertIn("Write the plan or design", planner_instructions)
         self.assertIn("Under a Codex lead you are the lead's own model family", planner_instructions)
-        self.assertIn("two plan reviewers review your plan, and the lead checks their findings", planner_instructions)
+        self.assertIn("one reviewer reviews your plan, from the other model family unless provider rules keep it in "
+                      "the lead's own, and the lead checks its findings", planner_instructions)
+        self.assertNotIn("two plan reviewers", planner_instructions)
         self.assertNotIn("from the other families", planner_instructions)
         self.assertIn("Change no files.", planner_instructions)
         self.assertIn("Do not dispatch other agents", planner_instructions)
@@ -232,7 +298,10 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertIn("purely mechanical", light["developer_instructions"])
         self.assertIn("reassign it to `worker`", light["developer_instructions"])
         hard = tomllib.loads((AGENTS / "worker_hard.toml").read_text())
-        self.assertIn("retry a failed Standard task", hard["developer_instructions"])
+        hard_instructions = " ".join(hard["developer_instructions"].split())
+        self.assertIn("including a task that already failed at Standard and that the lead dispatches again",
+                      hard_instructions)
+        self.assertNotIn("retry a failed Standard task", hard_instructions)
         self.assertIn("without trying another model", hard["developer_instructions"])
 
 

@@ -339,3 +339,36 @@ Opus small against one fewer model to track.
 
 **Revisit**: if the shared Claude limit runs short, or a larger review eval
 separates Opus at medium from Opus at high.
+
+## [2026-12-12] Routing trimmed: the lead builds, one cross-family review
+
+**Decision**: The lead builds a one-task change itself and dispatches
+implementers for tasks that run at the same time, need isolation, suit the
+other provider better, or the user wants a worker to build; the 20-line lead
+limit is gone. The lead's own family builds by default; the lead may give a
+task to the other provider for parallelism, independent execution, task
+suitability or usage conservation, and does so when the user asks. There is
+no lane balancing and no assignment tracking. The even lane split,
+tie-breaks, the next-tier retry and Ollama Cloud overflow are retired; a
+failed task returns to the lead. A plan is required only for
+security-sensitive changes, changes to persistent data or external systems,
+or when the user asks for one or for staged work; the lead's family writes it
+at xhigh and one session from the other family reviews it. Each material diff
+gets one review from the family that did not build it; a security-sensitive
+change, or one built by both families or by any other model, gets both.
+Gemini 4 Neon only fills a plan or diff review slot when Claude or Codex is
+out of quota. Neon never reviews work-task content without the user's
+approval. Provider rules override every default and fallback. Applies to
+both machine roles. Supersedes the build-split, plan-review and diff-review
+parts of the 2026-12-11 and 2026-12-12 entries above.
+
+**Why**: The owner chose a shorter rule set with less dispatch overhead after
+an Astra review of the draft. In the review eval (11 known defects, one
+repository) GPT-6.3 Astra at high caught 8 alone, by Astra's reading of the
+results, and the cross-family pair caught all 11. One reviewer from the other
+family keeps that pair, with the builder's tests and the lead's check standing
+in for the same-family review; the eval did not measure that substitution.
+
+**Revisit**: Frozen until 2027-03-15. Change before then only for a failure
+recorded here, such as a defect that reached a commit and a second reviewer
+would have caught.

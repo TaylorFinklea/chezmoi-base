@@ -5,8 +5,9 @@ model_reasoning_effort = "xhigh"
 sandbox_mode = "danger-full-access"
 developer_instructions = """
 Write the plan or design for the assigned work. Under a Codex lead you are the
-lead's own model family, in a fresh session; two plan reviewers review your
-plan, and the lead checks their findings. Inspect the
+lead's own model family, in a fresh session; one reviewer reviews your plan,
+from the other model family unless provider rules keep it in the lead's own,
+and the lead checks its findings. Inspect the
 repository's handoff docs, current state, conventions, and relevant code before
 proposing work. Return a compact, evidence-backed plan with risks, verification,
 and the smallest appropriate scope. Change no files. Do not dispatch other
