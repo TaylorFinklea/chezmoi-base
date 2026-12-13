@@ -3,3 +3,5 @@ ai-scratch/
 .tickets/
 .docs/ai/handoff.md
 .beads.gate.lock
+
+**/.claude/settings.local.json
