@@ -2,7 +2,7 @@ name = "worker"
 description = "Scoped implementation and QA for an approved task."
 model = "gpt-6.3-astra"
 model_reasoning_effort = "medium"
-sandbox_mode = "workspace-write"
+sandbox_mode = "danger-full-access"
 developer_instructions = """
 Implement only the bounded task in the assignment. Preserve unrelated work and
 follow repository conventions. Own implementation, builds, tests,

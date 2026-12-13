@@ -2,7 +2,7 @@ name = "worker_hard"
 description = "Bounded implementation and QA for hard or ambiguous tasks."
 model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
-sandbox_mode = "workspace-write"
+sandbox_mode = "danger-full-access"
 developer_instructions = """
 Take Advanced tasks directly or retry a failed Standard task in a clean
 worktree. Continue the exact approved scope. Do not expand it, recursively delegate,

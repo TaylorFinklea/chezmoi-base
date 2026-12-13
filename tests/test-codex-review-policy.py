@@ -1,3 +1,4 @@
+import re
 import subprocess
 import tempfile
 import tomllib
@@ -50,11 +51,75 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertIn("at most 20 added plus deleted lines", rendered)
                     self.assertIn("the next task goes to the lane with fewer of the last 20", rendered)
                     self.assertIn("Dispatched <role>: task <id> (tier: <tier>, lane: <lane>)", rendered)
-                    self.assertIn("GPT-6.3 Astra under an Opus lead, Opus 5.5 under an Astra lead", rendered)
-                    self.assertIn('--safe-mode --permission-mode plan --tools "Read,Grep,Glob" --no-session-persistence', rendered)
+                    self.assertIn("| Architect | Writes the plan or design for work that needs one | The lead's own family "
+                                  "at xhigh, in a fresh subagent: Opus 5.5 under a Claude lead (Claude Code, or OpenCode on "
+                                  "a Claude model), GPT-6.3 Astra under an OpenAI lead (Codex, or OpenCode on an OpenAI "
+                                  "model), GPT-6.3 Astra under any other lead |", rendered)
+                    self.assertIn("| Plan reviewers | Adversarial review of the plan, in parallel | The two families that did "
+                                  "not write the plan: GPT-6.3 Astra at high and Gemini 4 Neon (`gemini-4-neon-high`) for an "
+                                  "Opus plan; Opus 5.5 at high and Gemini 4 Neon for an Astra plan |", rendered)
+                    self.assertNotIn("| Plan reviewer |", rendered)
+                    self.assertNotIn("The family that is not leading", rendered)
+                    self.assertIn("Gemini 4 Neon as one of the two plan reviewers, and for diff review only to fill a missing "
+                                  "slot, never implementation.", rendered)
+                    self.assertIn("(unless you are the architect, whose task is the plan)", rendered)
+                    self.assertIn("Dispatched agents get the same access as a native Claude Code subagent, with no sandbox, "
+                                  "unless their command says otherwise.", rendered)
+                    self.assertNotIn("Every dispatched agent gets the same access", rendered)
+                    for stale in ("propose a short plan", "propose up to three"):
+                        self.assertNotIn(stale, rendered)
+                    self.assertIn("After any read-only role, the lead confirms that the working tree is unchanged.", rendered)
+                    dispatching = rendered.split("### Dispatching\n", 1)[1].split("\n### ", 1)[0]
+                    self.assertIn('`codex exec -m gpt-6.3-astra -c model_reasoning_effort=<effort> -s danger-full-access '
+                                  '-C <worktree> "<assignment>" < /dev/null`', dispatching)
+                    self.assertIn("A read-only role pipes the brief, plan, or diff on standard input instead, and changes no files.",
+                                  dispatching)
+                    self.assertIn('`claude -p "<assignment>" --model <opus|sonnet|haiku|fable> --effort <effort> '
+                                  '--permission-mode auto`', dispatching)
+                    self.assertIn("For a read-only role, add `--no-session-persistence` and put the request and the diff "
+                                  "or plan on standard input.", dispatching)
+                    self.assertIn("never the diff in command arguments", dispatching)
+                    agy, = [line for line in dispatching.splitlines() if line.startswith("- Gemini,")]
+                    self.assertIn("--output-format json --print-timeout 10m --mode auto`", agy)
+                    self.assertNotIn("--sandbox", agy)
+                    self.assertIn("it may run read-only commands such as tests, and makes no edits", agy)
+                    self.assertIn("JSON `status` `SUCCESS`, empty or absent `denied_actions`, and a nonempty `response` "
+                                  "that addresses the packet", agy)
+                    self.assertIn("Never use `--dangerously-skip-permissions`, and confirm the working tree is unchanged "
+                                  "afterward.", agy)
+                    self.assertIn("- A Codex lead must run with `danger-full-access`, set in its own configuration, so it "
+                                  "can start the other CLIs.", dispatching)
+                    for flag in ("-s read-only", "--safe-mode", "--permission-mode plan",
+                                 "--permission-mode acceptEdits", "--allowedTools", "--sandbox", "--mode plan"):
+                        self.assertNotIn(flag, rendered)
+                    sandboxed = [line for line in rendered.splitlines() if "-s workspace-write" in line]
+                    if role == "personal":
+                        self.assertEqual(len(sandboxed), 1)
+                        self.assertTrue(sandboxed[0].startswith("- Ollama Cloud overflow, when both lanes are saturated: "
+                                                                "`codex exec -p ollama-worker -s workspace-write -C <worktree>"),
+                                        sandboxed[0])
+                        self.assertIn("It stays sandboxed because its models are the least trusted; everything else runs "
+                                      "without a sandbox, as Dispatching describes.", sandboxed[0])
+                    else:
+                        self.assertEqual(sandboxed, [])
                     self.assertIn("Use the subscription sign-in only: never an API key or metered API usage", rendered)
                     self.assertIn("An implementer leaves its change uncommitted", rendered)
-                    self.assertIn("The architect writes the plan, Neon reviews it", rendered)
+                    plans = rendered.split("### Plans\n", 1)[1].split("\n### ", 1)[0]
+                    for sentence in (
+                        "The architect always writes the plan, in a fresh subagent, and both plan reviewers review it, "
+                        "in parallel, each in a fresh read-only session.",
+                        "The lead checks each finding against source, adopts it or rejects it with a one-line reason, "
+                        "revises the plan, and asks the user to approve it.",
+                        "If one plan reviewer's provider is out of quota, the lead asks the user whether to go ahead on "
+                        "the other review or wait.",
+                        "For work-task content without the user's approval for other providers, Providers below applies "
+                        "to plan review as it does to diff review: the lead's own provider fills both plan-review slots "
+                        "in fresh read-only sessions, and the lead tells the user the plan had no cross-family review.",
+                    ):
+                        self.assertIn(sentence, plans)
+                    for stale in ("Neon reviews it", "short plan", "write a plan itself", "goes ahead",
+                                  "Providers below still decides who may review"):
+                        self.assertNotIn(stale, rendered)
                     self.assertIn("each in a fresh read-only session with no implementation role", rendered)
                     self.assertIn("GPT-6.3 Astra at high, and Sonnet 5.5 at high", rendered)
                     diff_review = rendered.split("### Diff review\n", 1)[1].split("\n### ", 1)[0]
@@ -65,6 +130,8 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertIn("OpenCode review agents may add read-only reviews beyond the required ones. They have standing", providers)
                     self.assertIn("across all repositories", providers)
                     self.assertIn("packet scrubbing", providers)
+                    self.assertIn("Without it, the lead's own provider fills every role it can, including both plan reviews "
+                                  "and both diff reviews", providers)
                     self.assertIn("Apart from those OpenCode review agents, work-task content goes to a provider other than the lead's own only "
                                   "with the user's explicit approval for that task, on any machine.", providers)
                     if role == "personal":
@@ -74,6 +141,9 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         self.assertNotIn("On personal tasks,", rendered)
                         self.assertNotIn("Ollama Cloud", rendered)
                     if template == CODEX:
+                        self.assertIn("For ambiguous or explicitly staged work, get a reviewed plan as Plans describes, "
+                                      "present it as up to three outcome-based milestones with observable acceptance "
+                                      "criteria, and wait for approval.", rendered)
                         self.assertIn("Add a `Reviewed-by` trailer only for a review that actually completed.", rendered)
                         decisions = rendered.split("## Decisions and safety\n", 1)[1].split("\n## ", 1)[0]
                         self.assertIn("- Do not push, merge, publish, deploy, send communications, purchase, "
@@ -89,6 +159,23 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         self.assertIn("required plan and diff reviews and which providers may receive task content", rendered)
                         self.assertNotRegex(rendered.lower(), r"third-party[^.\n]*review[^.\n]*optional")
                         self.assertIn("never print, log, commit, or place credentials in command arguments", rendered)
+
+    def assert_sol_terra_only_on_never_line(self, label, text):
+        for line in text.splitlines():
+            if re.search(r"\b(Sol|Terra)\b", line) and not line.startswith("- Never:"):
+                self.fail(f"{label} names Sol or Terra outside the Never line: {line!r}")
+
+    def test_sol_and_terra_only_on_never_line(self):
+        self.assert_sol_terra_only_on_never_line("template", ROUTING.read_text())
+        for role in ("personal", "work"):
+            rendered = self.render(role, ROUTING)
+            never = [line for line in rendered.splitlines() if line.startswith("- Never:")]
+            self.assertEqual(len(never), 1)
+            self.assertRegex(never[0], r"\bSol\b")
+            self.assertRegex(never[0], r"\bTerra\b")
+            self.assert_sol_terra_only_on_never_line(f"rendered {role} block", rendered)
+        for path in AGENTS.glob("*.toml"):
+            self.assertNotRegex(path.read_text(), r"\b(Sol|Terra)\b", path.name)
 
     def test_invalid_machine_role_fails_closed(self):
         for template in (CODEX, OPENCODE):
@@ -109,23 +196,35 @@ class CodexReviewPolicyTests(unittest.TestCase):
             self.assertEqual(agent["name"], path.stem)
             roles[path.stem] = (agent["model"], agent["model_reasoning_effort"], agent["sandbox_mode"])
         self.assertEqual(roles, {
-            "explorer": ("gpt-6-luna", "medium", "read-only"),
-            "planner": ("gpt-6.3-astra", "xhigh", "read-only"),
-            "reviewer": ("gpt-6.3-astra", "high", "read-only"),
-            "worker": ("gpt-6.3-astra", "medium", "workspace-write"),
-            "worker_hard": ("gpt-6.3-astra", "high", "workspace-write"),
-            "worker_light": ("gpt-6-luna", "high", "workspace-write"),
+            "explorer": ("gpt-6-luna", "medium", "danger-full-access"),
+            "planner": ("gpt-6.3-astra", "xhigh", "danger-full-access"),
+            "reviewer": ("gpt-6.3-astra", "high", "danger-full-access"),
+            "worker": ("gpt-6.3-astra", "medium", "danger-full-access"),
+            "worker_hard": ("gpt-6.3-astra", "high", "danger-full-access"),
+            "worker_light": ("gpt-6-luna", "high", "danger-full-access"),
         })
 
     def test_native_role_boundaries(self):
         planner = tomllib.loads((AGENTS / "planner.toml").read_text())
-        self.assertIn("architect", planner["description"])
-        self.assertIn("Write the plan or design", planner["developer_instructions"])
-        self.assertIn("Do not dispatch other agents", planner["developer_instructions"])
+        self.assertIn("Architect", planner["description"])
+        planner_instructions = " ".join(planner["developer_instructions"].split())
+        self.assertIn("Write the plan or design", planner_instructions)
+        self.assertIn("Under a Codex lead you are the lead's own model family", planner_instructions)
+        self.assertIn("two plan reviewers review your plan, and the lead checks their findings", planner_instructions)
+        self.assertNotIn("from the other families", planner_instructions)
+        self.assertIn("Change no files.", planner_instructions)
+        self.assertIn("Do not dispatch other agents", planner_instructions)
+        self.assertNotIn("not leading", planner_instructions)
+        explorer = tomllib.loads((AGENTS / "explorer.toml").read_text())
+        self.assertIn("Do not edit files, alter Git state, run deployments, or expand into implementation.",
+                      " ".join(explorer["developer_instructions"].split()))
         reviewer = tomllib.loads((AGENTS / "reviewer.toml").read_text())
         instructions = " ".join(reviewer["developer_instructions"].split())
         self.assertIn("fresh session", instructions)
         self.assertIn("Never review work implemented in this session", instructions)
+        self.assertIn("Do not recursively delegate, edit files, alter Git state, push, or rerun successful checks "
+                      "without a reason.", instructions)
+        self.assertNotRegex(instructions, r"(?i)\byou may edit\b")
         light = tomllib.loads((AGENTS / "worker_light.toml").read_text())
         self.assertIn("purely mechanical", light["developer_instructions"])
         self.assertIn("reassign it to `worker`", light["developer_instructions"])

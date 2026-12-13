@@ -4,7 +4,6 @@ As of 2026-12-12
 ## Agent workflow
 ### [done] Codex works dispatched tasks for Claude
 - Claude leads; Codex builds in worktrees
-- Sol and Neon review every plan
 > In source since December 7; not applied on the work Mac
 ### [done] STATUS.md and tk standard
 - One STATUS.md per project replaces current-state and roadmap
@@ -19,7 +18,9 @@ As of 2026-12-12
 - One routing section shared by Claude Code, Codex and OpenCode
 - Opus or Astra 6.3 build; Astra 6.3 and Sonnet review every diff
 - Fable only as an Advisor, with your approval
-> Live on this Mac; not applied on the work Mac
+- The lead's model plans; the other two families review
+- Dispatched agents run without a sandbox, except Ollama overflow
+> Plan and sandbox update not yet applied on any Mac
 
 ## Editors
 ### [done] Neovim Python setup
@@ -32,6 +33,7 @@ As of 2026-12-12
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-12 New plan roles; dispatched agents unsandboxed
 - 2026-12-11 Harness-neutral roles and routing, checked by two evals
 - 2026-12-11 STATUS.md boards and tk live; Beads stores backed up
 - 2026-12-11 Shared Zed keybindings, Ruff defaults, comment shortcut
@@ -40,3 +42,4 @@ As of 2026-12-12
 ## Not verified
 - The status board on a phone and in the light theme
 - Work-machine activation of the routing changes
+- Headless agy and Claude runs with the new access flags

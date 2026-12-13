@@ -2,7 +2,7 @@ name = "worker_light"
 description = "Purely mechanical implementation that a named test or lint check proves done."
 model = "gpt-6-luna"
 model_reasoning_effort = "high"
-sandbox_mode = "workspace-write"
+sandbox_mode = "danger-full-access"
 developer_instructions = """
 Take only purely mechanical work: renames, formatting, lint fixes, doc typos,
 or running tests and reporting their output. The assignment names the test or

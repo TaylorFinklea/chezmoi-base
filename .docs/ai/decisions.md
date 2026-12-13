@@ -307,3 +307,22 @@ further source for cost against intelligence.
 **Revisit**: when the review eval grows past one repository, if Sonnet and
 Opus diverge, or if Astra 6.3 medium proves weaker than Sol at building.
 
+
+## [2026-12-12] The lead's family plans; dispatched agents run unsandboxed
+
+**Decision**: The architect is the lead's own family at xhigh in a fresh
+subagent, and the two other families review the plan in parallel (GPT-6.3
+Astra and Neon for an Opus plan; Opus and Neon for an Astra plan). Every
+dispatched agent gets the same access as a native Claude Code subagent:
+Codex `danger-full-access`, agy `--mode auto` without `--sandbox`, headless
+Claude `--permission-mode auto`. Ollama Cloud overflow alone stays in
+`workspace-write`. Supersedes the plan roles of the 2026-12-11 entry.
+
+**Why**: The lead's family knows the session's context; cross-family review
+is where independence matters. Sandboxes blocked legitimate work such as
+network tests while Claude workers ran unrestricted. Ollama's models are the
+least trusted. Role limits now rest on the assignment and a check that the
+working tree is unchanged after a read-only role.
+
+**Revisit**: if a read-only reviewer edits anything, or the plan-review eval
+shows Neon adds nothing beside the other cross-family reviewer.

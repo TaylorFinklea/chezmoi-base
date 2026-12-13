@@ -9,17 +9,14 @@ Public clone URL: https://github.com/TaylorFinklea/chezmoi-base.git
 ## Shared Codex workflow
 
 Base owns `~/.codex/AGENTS.md` and the native agent definitions in
-`~/.codex/agents/`. Both profiles limit native Codex routing to GPT-6.2 Sol,
-GPT-6.2 Astra, and GPT-6 Luna. Sol leads orchestration and planning by default.
-Luna handles exploration and routine work in the work profile. Astra handles
-hard implementation and independent read-only review. When Astra implements,
-the lead starts a fresh reviewer session. If Astra's documented attempt and
-focused repair or reasoning retry leave the task unresolved, with or without
-a patch, the lead may assign a bounded Sol recovery without another user request.
-The user may also explicitly request Sol implementation. Permission,
-authentication, and tool blockers go to the lead without model escalation.
-Native goals track approved work, while repository-specific `AGENTS.md` files
-remain separate.
+`~/.codex/agents/`. Both profiles render the same "Roles and model routing"
+section, from `.chezmoitemplates/agent-routing.md`, into the Codex and OpenCode
+instructions. Native Codex agents use GPT-6.3 Astra for planning,
+implementation, and review, and GPT-6 Luna for exploration and mechanical work.
+They run without a sandbox; the routing section and each agent's instructions
+set what a role may do. Permission, authentication, and tool blockers go to the
+lead without model escalation. Native goals track approved work, while
+repository-specific `AGENTS.md` files remain separate.
 
 Codex owns its `config.toml`, plugins, connections, permissions, and runtime
 state. Those files are not copied between machines or managed by base.
