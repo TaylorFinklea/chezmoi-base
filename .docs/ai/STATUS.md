@@ -20,7 +20,7 @@ As of 2026-12-12
 - Fable only as an Advisor, with your approval
 - The lead's model plans; the other two families review
 - Dispatched agents run without a sandbox, except Ollama overflow
-> Plan and sandbox update not yet applied on any Mac
+> Live on this Mac; not applied on the work Mac
 
 ## Editors
 ### [done] Neovim Python setup
