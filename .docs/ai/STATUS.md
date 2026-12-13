@@ -1,5 +1,5 @@
 # chezmoi-base status
-As of 2026-12-12
+As of 2026-12-13
 
 ## Agent workflow
 ### [done] Codex works dispatched tasks for Claude
@@ -16,10 +16,11 @@ As of 2026-12-12
 - An edit hook that runs the status check automatically
 ### [done] Roles and model routing for any lead
 - One routing section shared by Claude Code, Codex and OpenCode
-- Opus or Astra 6.3 build; Astra 6.3 and Opus review every diff
+- The lead builds; the other provider only when it helps
+- One cross-family review per material diff; two for security
+- Plans only for security, data, external systems, or on request
 - Fable only as an Advisor, with your approval
-- The lead's model plans; the other two families review
-- Dispatched agents run without a sandbox, except Ollama overflow
+- Rules frozen until 2027-03-15
 > Live on this Mac; not applied on the work Mac
 
 ## Editors
@@ -33,11 +34,11 @@ As of 2026-12-12
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-13 Routing trimmed: the lead builds, one cross-family review
 - 2026-12-12 New plan roles, unsandboxed agents, Opus reviews diffs
 - 2026-12-11 Harness-neutral roles and routing, checked by two evals
 - 2026-12-11 STATUS.md boards and tk live; Beads stores backed up
 - 2026-12-11 Shared Zed keybindings, Ruff defaults, comment shortcut
-- 2026-12-10 Basedpyright and Python debugging in Neovim
 
 ## Not verified
 - The status board on a phone and in the light theme
