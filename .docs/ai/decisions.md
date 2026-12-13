@@ -326,3 +326,16 @@ working tree is unchanged after a read-only role.
 
 **Revisit**: if a read-only reviewer edits anything, or the plan-review eval
 shows Neon adds nothing beside the other cross-family reviewer.
+
+## [2026-12-12] Opus at medium replaces Sonnet as the second diff reviewer
+
+**Decision**: Every material diff is reviewed by GPT-6.3 Astra at high and
+Claude Opus 5.5 at medium. Sonnet 5.5 has no role and stays only on the Never
+line (at max). Plan reviewers are unchanged.
+
+**Why**: In the blind review eval, Opus caught what Sonnet caught, and Opus at
+medium matched Opus at high. The owner judged the extra subscription cost of
+Opus small against one fewer model to track.
+
+**Revisit**: if the shared Claude limit runs short, or a larger review eval
+separates Opus at medium from Opus at high.

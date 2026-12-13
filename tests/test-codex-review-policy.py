@@ -74,7 +74,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                                   '-C <worktree> "<assignment>" < /dev/null`', dispatching)
                     self.assertIn("A read-only role pipes the brief, plan, or diff on standard input instead, and changes no files.",
                                   dispatching)
-                    self.assertIn('`claude -p "<assignment>" --model <opus|sonnet|haiku|fable> --effort <effort> '
+                    self.assertIn('`claude -p "<assignment>" --model <opus|haiku|fable> --effort <effort> '
                                   '--permission-mode auto`', dispatching)
                     self.assertIn("For a read-only role, add `--no-session-persistence` and put the request and the diff "
                                   "or plan on standard input.", dispatching)
@@ -120,9 +120,12 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     for stale in ("Neon reviews it", "short plan", "write a plan itself", "goes ahead",
                                   "Providers below still decides who may review"):
                         self.assertNotIn(stale, rendered)
-                    self.assertIn("each in a fresh read-only session with no implementation role", rendered)
-                    self.assertIn("GPT-6.3 Astra at high, and Sonnet 5.5 at high", rendered)
+                    self.assertIn("| Diff reviewer | Findings-only review of a material diff before commit | "
+                                  "GPT-6.3 Astra at high, and Claude Opus 5.5 at medium |", rendered.splitlines())
                     diff_review = rendered.split("### Diff review\n", 1)[1].split("\n### ", 1)[0]
+                    self.assertIn("Each material task's final diff gets two reviews before its first commit, each in a "
+                                  "fresh read-only session with no implementation role: GPT-6.3 Astra at high, "
+                                  "and Opus 5.5 at medium.", diff_review)
                     self.assertIn("If one provider is out of quota, Neon fills its review slot; for work-task content, Providers below decides who fills it instead.", diff_review)
                     self.assertIn("If a required review cannot be filled, the change stays uncommitted "
                                   "and is reported as blocked.", diff_review)
@@ -160,22 +163,22 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         self.assertNotRegex(rendered.lower(), r"third-party[^.\n]*review[^.\n]*optional")
                         self.assertIn("never print, log, commit, or place credentials in command arguments", rendered)
 
-    def assert_sol_terra_only_on_never_line(self, label, text):
+    def assert_retired_models_only_on_never_line(self, label, text):
+        never = [line for line in text.splitlines() if line.startswith("- Never:")]
+        self.assertEqual(len(never), 1, label)
+        for model in ("Sol", "Terra", "Sonnet"):
+            self.assertRegex(never[0], rf"\b{model}\b", label)
         for line in text.splitlines():
-            if re.search(r"\b(Sol|Terra)\b", line) and not line.startswith("- Never:"):
-                self.fail(f"{label} names Sol or Terra outside the Never line: {line!r}")
+            if re.search(r"\b(Sol|Terra|Sonnet)\b", line) and not line.startswith("- Never:"):
+                self.fail(f"{label} names Sol, Terra, or Sonnet outside the Never line: {line!r}")
 
-    def test_sol_and_terra_only_on_never_line(self):
-        self.assert_sol_terra_only_on_never_line("template", ROUTING.read_text())
+    def test_retired_models_only_on_never_line(self):
+        self.assert_retired_models_only_on_never_line("template", ROUTING.read_text())
         for role in ("personal", "work"):
             rendered = self.render(role, ROUTING)
-            never = [line for line in rendered.splitlines() if line.startswith("- Never:")]
-            self.assertEqual(len(never), 1)
-            self.assertRegex(never[0], r"\bSol\b")
-            self.assertRegex(never[0], r"\bTerra\b")
-            self.assert_sol_terra_only_on_never_line(f"rendered {role} block", rendered)
+            self.assert_retired_models_only_on_never_line(f"rendered {role} block", rendered)
         for path in AGENTS.glob("*.toml"):
-            self.assertNotRegex(path.read_text(), r"\b(Sol|Terra)\b", path.name)
+            self.assertNotRegex(path.read_text(), r"\b(Sol|Terra|Sonnet)\b", path.name)
 
     def test_invalid_machine_role_fails_closed(self):
         for template in (CODEX, OPENCODE):

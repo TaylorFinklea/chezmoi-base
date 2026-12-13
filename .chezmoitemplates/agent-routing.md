@@ -19,7 +19,7 @@ These rules are the same whichever harness the user is using as the lead: Claude
 | Architect | Writes the plan or design for work that needs one | The lead's own family at xhigh, in a fresh subagent: Opus 5.5 under a Claude lead (Claude Code, or OpenCode on a Claude model), GPT-6.3 Astra under an OpenAI lead (Codex, or OpenCode on an OpenAI model), GPT-6.3 Astra under any other lead |
 | Plan reviewers | Adversarial review of the plan, in parallel | The two families that did not write the plan: GPT-6.3 Astra at high and Gemini 4 Neon (`gemini-4-neon-high`) for an Opus plan; Opus 5.5 at high and Gemini 4 Neon for an Astra plan |
 | Implementer | Builds one task in its own worktree | By tier and lane, below |
-| Diff reviewer | Findings-only review of a material diff before commit | GPT-6.3 Astra at high, and Claude Sonnet 5.5 at high |
+| Diff reviewer | Findings-only review of a material diff before commit | GPT-6.3 Astra at high, and Claude Opus 5.5 at medium |
 | Advisor | Second opinion on the hardest architecture, or escalation of a risky diff | Claude Fable 5.2, only with the user's approval each time |
 
 ### Model tiers
@@ -27,7 +27,7 @@ These rules are the same whichever harness the user is using as the lead: Claude
 A tier applies to a model at a specific effort setting, not to the bare model. Every dispatch passes the effort explicitly.
 
 - Advanced: Opus 5.5 at high or xhigh; GPT-6.3 Astra (`gpt-6.3-astra`) at high or xhigh; Gemini 4 Neon as one of the two plan reviewers, and for diff review only to fill a missing slot, never implementation.
-- Standard: Opus 5.5 at medium; GPT-6.3 Astra at medium; Sonnet 5.5 at high for review only.
+- Standard: Opus 5.5 at medium; GPT-6.3 Astra at medium.
 - Light: GPT-6 Luna (`gpt-6-luna`); Haiku 5.5; Gemini 4 Hydrogen (`gemini-4-hydrogen-high`), which has no current role while Gemini takes no implementation.
 - No tier: Fable 5.2, which is used only as the Advisor.
 - Never: GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra at any effort, or Sonnet at max.
@@ -51,7 +51,7 @@ Every assignment starts with the line `Dispatched <role>: task <id> (tier: <tier
 Dispatched agents get the same access as a native Claude Code subagent, with no sandbox, unless their command says otherwise. The assignment and the dispatched-run rules set what a role may do. After any read-only role, the lead confirms that the working tree is unchanged.
 
 - Codex, from any lead, every role: `codex exec -m gpt-6.3-astra -c model_reasoning_effort=<effort> -s danger-full-access -C <worktree> "<assignment>" < /dev/null` (use `-m gpt-6-luna` for Light). A read-only role pipes the brief, plan, or diff on standard input instead, and changes no files.
-- Claude, from a Claude Code lead: a native subagent with the role's model and effort. From a Codex or OpenCode lead, every role: run `claude -p "<assignment>" --model <opus|sonnet|haiku|fable> --effort <effort> --permission-mode auto` from the worktree. For a read-only role, add `--no-session-persistence` and put the request and the diff or plan on standard input. Use the subscription sign-in only: never an API key or metered API usage, and never the diff in command arguments.
+- Claude, from a Claude Code lead: a native subagent with the role's model and effort. From a Codex or OpenCode lead, every role: run `claude -p "<assignment>" --model <opus|haiku|fable> --effort <effort> --permission-mode auto` from the worktree. For a read-only role, add `--no-session-persistence` and put the request and the diff or plan on standard input. Use the subscription sign-in only: never an API key or metered API usage, and never the diff in command arguments.
 - Gemini, from any lead, read-only: write the plan or diff to a packet file in a dedicated directory and run, from the repository root, `agy --print "<request naming the packet path>" --model <model> --add-dir <packet directory> --output-format json --print-timeout 10m --mode auto`. agy ignores standard input. Tell it that it may run read-only commands such as tests, and makes no edits. It counts only on a successful exit, JSON `status` `SUCCESS`, empty or absent `denied_actions`, and a nonempty `response` that addresses the packet. Never use `--dangerously-skip-permissions`, and confirm the working tree is unchanged afterward.
 - An OpenCode lead may use OpenCode's own agents for implementation, with a model and effort these rules allow, the same assignment line, and the same lane counting; under an OpenCode lead, the plan reviews, the diff reviews, and the Advisor always use the commands above, so their safeguards and acceptance checks apply.
 - A Codex lead must run with `danger-full-access`, set in its own configuration, so it can start the other CLIs.
@@ -75,7 +75,7 @@ A reviewed plan is required for ambiguous work, security-sensitive changes, chan
 ### Diff review
 
 - A material change alters executable behavior, agent instructions, security controls, or data semantics. Documentation, STATUS.md, comments, and formatting are not material; a mechanical migration is not material when an automated test suite covering it passes.
-- Each material task's final diff gets two reviews before its first commit, each in a fresh read-only session with no implementation role: GPT-6.3 Astra at high, and Sonnet 5.5 at high. Independence means a fresh session, so the model that implemented may review in a new one. A Light task needs one review, from the family that did not implement it. Re-review material changes introduced by repairs or integration before committing.
+- Each material task's final diff gets two reviews before its first commit, each in a fresh read-only session with no implementation role: GPT-6.3 Astra at high, and Opus 5.5 at medium. Independence means a fresh session, so the model that implemented may review in a new one. A Light task needs one review, from the family that did not implement it. Re-review material changes introduced by repairs or integration before committing.
 - If one provider is out of quota, Neon fills its review slot; for work-task content, Providers below decides who fills it instead. If a required review cannot be filled, the change stays uncommitted and is reported as blocked.
 - Ask reviewers for findings only. The lead verifies each finding against source and adopts it or rejects it with a one-line reason, and reports both to the user. Run one round; re-review only after material fixes.
 
