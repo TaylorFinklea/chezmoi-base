@@ -25,9 +25,11 @@ for index = 1, 9 do
 end
 
 ------------------------------------------------------------------- panes ---
--- % and " on a US layout, matching tmux.
+-- % and " on a US layout, matching tmux; v and - match Herdr.
 rex.bind(prefix .. ">shift+5", "pane.split", { direction = "right" })
 rex.bind(prefix .. ">shift+'", "pane.split", { direction = "down" })
+rex.bind(prefix .. ">v", "pane.split", { direction = "right" })
+rex.bind(prefix .. ">-", "pane.split", { direction = "down" })
 rex.bind(prefix .. ">z", "pane.zoom")
 rex.bind(prefix .. ">[", "pane.copy_mode.enter")
 rex.bind(prefix .. ">x", "pane.close")
@@ -38,6 +40,16 @@ rex.bind(prefix .. ">h", "pane.focus.left")
 rex.bind(prefix .. ">j", "pane.focus.down")
 rex.bind(prefix .. ">k", "pane.focus.up")
 rex.bind(prefix .. ">l", "pane.focus.right")
+-- Cycle panes in the tab, matching Herdr. The Rex app's Cmd+[ and Cmd+] do
+-- this by default; here they go back and forward through history instead.
+rex.bind(prefix .. ">tab", "pane.focus_next")
+rex.bind(prefix .. ">shift+tab", "pane.focus_previous")
+
+----------------------------------------------------------------- history ---
+-- Back to the pane you were in before, in any tab or session, and forward
+-- again. The Rex app's defaults for these are Alt+Cmd+[ and Alt+Cmd+].
+rex.bind("cmd+[", "client.navigate.back")
+rex.bind("cmd+]", "client.navigate.forward")
 
 ----------------------------------------------------------------- sessions ---
 rex.bind(prefix .. ">s", "session.switch")
