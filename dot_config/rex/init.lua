@@ -41,6 +41,8 @@ rex.bind(prefix .. ">l", "pane.focus.right")
 
 ----------------------------------------------------------------- sessions ---
 rex.bind(prefix .. ">s", "session.switch")
+-- The Rex app's default for this is Cmd+K, which goes to the previous tab here.
+rex.bind("cmd+s", "session.switch")
 -- Cmd+Shift+j/k; the alt+shift+ forms cover the same keys through Ghostty.
 rex.bind("cmd+shift+j", "session.next")
 rex.bind("cmd+shift+k", "session.previous")
