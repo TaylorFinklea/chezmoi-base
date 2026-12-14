@@ -1,0 +1,680 @@
+#!/usr/bin/python3 -I
+"""Read-only report of Beads traces on this machine.
+
+Runs no bd or dolt command (both change state). Git runs only with a clean
+environment, no system config, and repository hooks and fsmonitor off. The
+user's global config is read only for remote URLs, URL rewrites and ignore
+files, in each repository's context; everything else runs without it. Remote
+refs are read through the GitHub API on github.com, never a git transport.
+iCloud downloads are turned off for the run. Prints no remote URL or config
+value.
+
+Usage: beads-inventory [--remotes] [--expect FILE] [--skip DIR]... [ROOT ...]
+ROOT defaults to $HOME plus iCloud Drive; the rest of ~/Library is not searched.
+Output: KIND<TAB>PATH<TAB>DETAIL, with paths under $HOME shown as ~/... and tab,
+newline, backslash and control characters escaped. --skip leaves DIR unsearched
+and reports it as a "skipped" record. An iCloud file or folder that is not
+downloaded is never downloaded: it is reported as an "evicted" record instead.
+Exit 0: nothing found, or only records FILE lists (matched on KIND and PATH);
+1: unexpected records; 2: bad arguments, or discovery was incomplete.
+BEADS_INVENTORY_BREW_PREFIXES (colon-separated, default /opt/homebrew:/usr/local)
+exists for tests.
+"""
+import argparse
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+
+HOME = os.path.realpath(os.path.expanduser("~"))
+ICLOUD = os.path.join(HOME, "Library", "Mobile Documents", "com~apple~CloudDocs")
+EXPORT = re.compile(r"^(?:issues|interactions)\.jsonl$|^beads-(?:archive|export).*\.jsonl$")
+NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
+GIT = "/usr/bin/git"
+GIT_ENV = {
+    "PATH": "/usr/bin:/bin", "HOME": HOME, "LC_ALL": "C",
+    "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0",
+}
+GIT_SAFE = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+            "-c", "protocol.allow=never"]
+DATALESS = 0x40000000  # SF_DATALESS: an evicted iCloud file; reading it downloads it
+OLD_RULE = ("has not been migrated: leave it", "leave any remaining")
+
+records = set()
+errors = []
+checkouts = {}  # checkout top -> git dir
+seen_excludes = set()
+seen_refs = set()
+LIMIT = 16 << 20  # larger files are reported, not silently truncated
+UNAVAILABLE = object()  # a file that exists but could not be read (reported already)
+SKIPS = set()
+REMOTE_KEYS = r"^(remote\..*\.(url|pushurl)|url\..*\.(insteadof|pushinsteadof))$"
+
+
+def is_dataless(info):
+    return bool(getattr(info, "st_flags", 0) & DATALESS)
+
+
+def escape(text):
+    out = []
+    for ch in text:
+        code = ord(ch)
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == "\t":
+            out.append("\\t")
+        elif ch == "\n":
+            out.append("\\n")
+        elif code < 32 or code == 127 or 0xD800 <= code <= 0xDFFF:
+            out.append("\\x%02x" % code if code < 256 else "\\u%04x" % code)
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def show(path):
+    if path == HOME or path.startswith(HOME + "/"):
+        path = "~" + path[len(HOME):]
+    return escape(path)
+
+
+def emit(kind, path, detail=""):
+    records.add((kind, show(path), escape(detail)))
+
+
+def fail(operation, path):
+    errors.append((operation, show(path)))
+
+
+def read_text(path, limit=LIMIT):
+    """Return a regular file's text; None if there is none; UNAVAILABLE if it could not be read."""
+    try:
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK), "rb") as handle:
+            return read_open(handle, path, limit)
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except OSError:
+        fail("cannot read", path)
+        return UNAVAILABLE
+
+
+def read_open(handle, path, limit):
+    info = os.fstat(handle.fileno())
+    if not stat.S_ISREG(info.st_mode):
+        return None
+    if is_dataless(info):
+        emit("evicted", path)
+        return UNAVAILABLE
+    data = handle.read(limit + 1)
+    if len(data) > limit:
+        fail("too large to check", path)
+        return UNAVAILABLE
+    return data.decode("utf-8", "replace")
+
+
+def skipped(path):
+    return any(path == skip or path.startswith(skip + "/") for skip in SKIPS)
+
+
+def present(path):
+    """True if path exists; False if not, if it is skipped, or after reporting an error."""
+    if skipped(path):
+        return False
+    try:
+        os.lstat(path)
+        return True
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError:
+        fail("cannot stat", path)
+        return False
+
+
+def run(argv, cwd, env, timeout):
+    try:
+        return subprocess.run(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def git(args, cwd="/", allow=(0,)):
+    result = run([GIT] + GIT_SAFE + args, cwd, GIT_ENV, 30)
+    return result if result is not None and result.returncode in allow else None
+
+
+def git_dirs(top):
+    """Return (git dir, common dir) for the checkout at top, or None if there is none to use."""
+    dotgit = os.path.join(top, ".git")
+    if os.path.isdir(dotgit) and not os.path.islink(dotgit):
+        gitdir = dotgit
+    else:
+        text = read_text(dotgit, 4096)
+        match = re.match(r"gitdir: (.+)", text) if isinstance(text, str) else None
+        if not match:
+            return None  # empty, foreign or unreadable .git file (read problems are reported)
+        gitdir = match.group(1).strip()
+        if not os.path.isabs(gitdir):
+            gitdir = os.path.join(top, gitdir)
+    gitdir = os.path.realpath(gitdir)
+    if skipped(gitdir):
+        emit("skipped", dotgit)  # its repository cannot be resolved: say this checkout is unchecked
+        return None
+    common = gitdir
+    pointer = read_text(os.path.join(gitdir, "commondir"), 4096)
+    if pointer is UNAVAILABLE:
+        return None  # an unreadable pointer must not fall back to the wrong directory
+    if pointer is not None:
+        pointer = pointer.strip()
+        common = os.path.realpath(pointer if os.path.isabs(pointer)
+                                  else os.path.join(gitdir, pointer))
+    return gitdir, common
+
+
+def path_dataless(path):
+    """True if path is evicted, False if not (or missing), None after reporting an error."""
+    try:
+        return is_dataless(os.lstat(path))
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError:
+        fail("cannot stat", path)
+        return None
+
+
+def check_config(argv, label):
+    """List config names with their source file, includes followed, NUL-separated."""
+    result = git(argv + ["--list", "--includes", "--show-origin", "--name-only", "-z"])
+    if result is None:
+        fail("git config unreadable", label)
+        return
+    fields = result.stdout.split(b"\0")
+    for origin, name in zip(fields[0::2], fields[1::2]):
+        if name.decode("utf-8", "replace").lower().startswith("beads."):
+            source = os.fsdecode(origin)
+            path = source[len("file:"):] if source.startswith("file:") else label
+            emit("git-config", os.path.join("/", path), "beads-section")
+
+
+def check_ignore(path):
+    if skipped(path):
+        return
+    text = read_text(path)
+    if isinstance(text, str) and "beads" in text.lower():
+        emit("ignore-rule", path)
+
+
+def check_checkout(top, remotes):
+    check_ignore(os.path.join(top, ".gitignore"))
+    dirs = git_dirs(top)
+    if dirs is None:
+        return
+    gitdir, common = dirs
+    if any(skipped(d) or any(skip.startswith(d + "/") for skip in SKIPS) for d in (gitdir, common)):
+        for directory in dict.fromkeys((gitdir, common)):
+            emit("skipped", directory)  # the whole repository is uninspected: say so
+        return
+    metadata = []
+    for directory in (gitdir, common):
+        metadata += [directory] + [os.path.join(directory, name) for name in
+                                   ("HEAD", "config", "config.worktree", "packed-refs", "index")]
+    for path in dict.fromkeys(metadata):
+        evicted = path_dataless(path)
+        if evicted:
+            emit("evicted", path)
+        if evicted is not False:
+            return  # never let git touch an evicted repository
+    valid = [d for d in dict.fromkeys((gitdir, common)) if present(os.path.join(d, "HEAD"))]
+    if not valid:
+        # Not a repository (git refuses it too): read any config files directly.
+        for path in dict.fromkeys((os.path.join(common, "config"),
+                                   os.path.join(gitdir, "config.worktree"))):
+            if present(path):
+                check_config(["config", "--file", path], path)
+        return
+    inspect = valid[0]
+    if inspect == gitdir:
+        checkouts[top] = gitdir
+    elif present(os.path.join(gitdir, "config.worktree")):  # stale worktree, valid repository
+        path = os.path.join(gitdir, "config.worktree")
+        check_config(["config", "--file", path], path)
+    check_config(["--git-dir", inspect, "config"], inspect)  # effective: includes, worktree config
+    check_excludes_files(["--git-dir", inspect], inspect, top)  # conditional includes resolve here
+    if remotes:
+        check_remotes(inspect, common)
+    if common not in seen_excludes:
+        check_ignore(os.path.join(common, "info", "exclude"))
+        seen_excludes.add(common)
+    if common in seen_refs:
+        return
+    seen_refs.add(common)
+    result = git(["--git-dir", common, "for-each-ref", "--format=%(refname)", "refs/dolt",
+                  "refs/heads/__dolt_remote_info__", "refs/remotes/*/__dolt_remote_info__"])
+    if result is None:
+        fail("git for-each-ref failed", common)
+    else:
+        refs = sorted(result.stdout.decode("utf-8", "replace").split())
+        if refs:
+            emit("dolt-ref", common, " ".join(refs))
+
+
+def github_repo(url):
+    """Return (owner, repo) for a github.com remote URL, or None. Any user part is dropped."""
+    scheme, separator, rest = url.strip().partition("://")
+    if separator:
+        if scheme.lower() not in ("https", "ssh"):
+            return None
+        host, _, path = rest.partition("/")
+    else:  # scp-like form, user and host before a colon
+        host, colon, path = url.strip().partition(":")
+        if not colon or "/" in host:
+            return None
+    host = host.rpartition("\x40")[2]
+    parts = path.strip("/").split("/")
+    if host.lower() != "github.com" or len(parts) != 2:
+        return None
+    owner, repo = parts[0], parts[1][:-4] if parts[1].endswith(".git") else parts[1]
+    if not (NAME.match(owner) and NAME.match(repo)):
+        return None
+    return owner, repo
+
+
+def github_refs(owner, repo, cache={}):
+    key = (owner.lower(), repo.lower())
+    if key not in cache:
+        found = []
+        gh = shutil.which("gh")
+        env = {k: v for k, v in os.environ.items() if k not in ("GH_HOST", "GH_REPO")}
+        for prefix in ("dolt", "heads/__dolt_remote_info__"):
+            result = gh and run([gh, "api", "--hostname", "github.com", "--paginate",
+                                 "--jq", ".[].ref",
+                                 "repos/%s/%s/git/matching-refs/%s" % (owner, repo, prefix)],
+                                "/", env, 60)
+            if not result or result.returncode != 0:
+                found = None
+                break
+            for ref in result.stdout.decode("utf-8", "replace").split():
+                if ref.startswith("refs/dolt/") or ref == "refs/heads/__dolt_remote_info__":
+                    found.append(ref)
+        cache[key] = found
+    return cache[key]
+
+
+def config_records(argv, env=None):
+    """Return [(key, value)] for REMOTE_KEYS, or None after a failure (no match is empty)."""
+    result = run([GIT] + GIT_SAFE + argv + ["--includes", "-z", "--get-regexp", REMOTE_KEYS],
+                 "/", env or GIT_ENV, 30)
+    if result is None or result.returncode not in (0, 1):
+        return None
+    records = []
+    for record in filter(None, result.stdout.split(b"\0")):
+        key, _, value = record.decode("utf-8", "replace").partition("\n")
+        records.append((key, value))
+    return records
+
+
+def rewrite(url, rules):
+    """Apply git's insteadOf rule with the longest matching prefix."""
+    match = max((rule for rule in rules if url.startswith(rule[0])),
+                key=lambda rule: len(rule[0]), default=None)
+    return match[1] + url[len(match[0]):] if match else url
+
+
+GIT_ENV_WITH_GLOBAL = {k: v for k, v in GIT_ENV.items() if k != "GIT_CONFIG_GLOBAL"}
+if os.environ.get("XDG_CONFIG_HOME"):
+    GIT_ENV_WITH_GLOBAL["XDG_CONFIG_HOME"] = os.environ["XDG_CONFIG_HOME"]
+
+
+def check_excludes_files(argv, label, base):
+    """Check every core.excludesFile the given git context resolves, includes followed.
+
+    A relative path is relative to base: the checkout, as git reads it there."""
+    result = run([GIT] + GIT_SAFE + argv + ["config", "--includes", "--path", "-z", "--get-all",
+                                            "core.excludesfile"], "/", GIT_ENV_WITH_GLOBAL, 30)
+    if result is None or result.returncode not in (0, 1):
+        fail("git ignore settings unreadable", label)
+        return
+    for value in filter(None, result.stdout.split(b"\0")):
+        check_ignore(os.path.join(base, os.fsdecode(value)))
+
+
+def check_remotes(gitdir, common):
+    # The user's global config is read here, in the repository's context, so conditional
+    # includes (includeIf gitdir/onbranch) resolve URL rewrites as git would. Reading
+    # config runs nothing; no transport is used.
+    records = config_records(["--git-dir", gitdir, "config"], GIT_ENV_WITH_GLOBAL)
+    if records is None:
+        fail("git remotes unreadable", gitdir)
+        return
+    rules = {"insteadof": [], "pushinsteadof": []}
+    remotes = {}
+    for key, value in records:
+        lower = key.lower()
+        if lower.startswith("url."):
+            kind = lower.rpartition(".")[2]
+            rules[kind].append((value, key[len("url."):-len(kind) - 1]))
+        else:
+            name, _, kind = key[len("remote."):].rpartition(".")
+            remotes.setdefault(name, {"url": [], "pushurl": []})[kind.lower()].append(value)
+    for name, urls in sorted(remotes.items()):
+        destinations = {rewrite(url, rules["insteadof"]) for url in urls["url"] + urls["pushurl"]}
+        if not urls["pushurl"]:
+            for url in urls["url"]:
+                push = [r for r in rules["pushinsteadof"] if url.startswith(r[0])]
+                destinations.add(rewrite(url, push or rules["insteadof"]))
+        found = set()
+        for destination in sorted(destinations):
+            repo = github_repo(destination)
+            if repo is None:
+                fail("remote not checked, not on github.com: %s" % escape(name), common)
+                continue
+            refs = github_refs(*repo)
+            if refs is None:
+                fail("remote refs unreadable: %s" % escape(name), common)
+            else:
+                found.update(refs)
+        if found:
+            emit("remote-dolt-ref", common, "%s: %s" % (name, " ".join(sorted(found))))
+
+
+def count_lines(fd, name, path):
+    try:
+        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        if is_dataless(info):
+            return "evicted"
+        if not stat.S_ISREG(info.st_mode):
+            return "not-a-file"
+        lines = 0
+        with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd), "rb") as handle:
+            for block in iter(lambda: handle.read(1 << 20), b""):
+                lines += block.count(b"\n")
+        return str(lines)
+    except OSError:
+        fail("cannot read", path)
+        return "?"
+
+
+def enclosing_checkout(path):
+    while True:
+        if present(os.path.join(path, ".git")):
+            return path
+        parent = os.path.dirname(path)
+        if parent == path:
+            return None
+        path = parent
+
+
+def read_config(fd, path):
+    config = os.path.join(path, "config.yaml")
+    try:
+        with os.fdopen(os.open("config.yaml", os.O_RDONLY | os.O_NONBLOCK, dir_fd=fd), "rb") as handle:
+            return read_open(handle, config, LIMIT)
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except OSError:
+        fail("cannot read", config)
+        return None
+
+
+def beads_dir(fd, path, top):
+    detail = []
+    if top in checkouts:
+        rel = os.path.relpath(path, top)
+        result = git(["--git-dir", checkouts[top], "--work-tree", top, "ls-files", "-z",
+                      "--", ":(top,literal)" + rel], cwd=top)
+        if result is None:
+            fail("git ls-files failed", path)
+            detail.append("tracked=?")
+        else:
+            detail.append("tracked=%d" % len([p for p in result.stdout.split(b"\0") if p]))
+    config = read_config(fd, path)
+    synced = isinstance(config, str) and re.search(r"^\s*remote:", config, re.M)
+    detail.append("sync-remote=%s" % ("set" if synced else "unset"))
+    emit("beads-dir", path, " ".join(detail))
+
+
+def walk(root, remotes):
+    if skipped(root):
+        return
+    evicted = path_dataless(root)
+    if evicted:
+        emit("evicted", root)
+    if evicted is not False:
+        return
+    top = enclosing_checkout(root)
+    if top is not None and top != root:
+        check_checkout(top, remotes)
+    if os.path.basename(root) == ".dolt":
+        emit("dolt-db", os.path.dirname(root))
+        return
+    try:
+        fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+    except OSError:
+        fail("cannot list", root)
+        return
+    if os.path.basename(root) == ".beads":
+        beads_dir(fd, root, top)
+    visit(fd, root, top, remotes)
+
+
+def visit(fd, directory, top, remotes):
+    """Search one directory, opened as fd, so depth is not limited by PATH_MAX."""
+    try:
+        try:
+            with os.scandir(fd) as listing:
+                entries = list(listing)
+        except OSError:
+            fail("cannot list", directory)
+            return
+        if any(entry.name == ".git" for entry in entries) and not skipped(os.path.join(directory, ".git")):
+            top = directory
+            check_checkout(directory, remotes)
+        for entry in entries:
+            name = entry.name
+            path = os.path.join(directory, name)
+            if skipped(path):
+                continue
+            try:
+                is_link = entry.is_symlink()
+                is_dir = not is_link and entry.is_dir(follow_symlinks=False)
+                evicted = is_dir and is_dataless(entry.stat(follow_symlinks=False))
+            except OSError:
+                fail("cannot stat", path)
+                continue
+            if name == ".git":
+                continue
+            if name == ".dolt":
+                if is_dir and directory != HOME:
+                    emit("dolt-db", directory)
+                continue
+            if is_link:
+                if name == ".beads":
+                    emit("beads-dir", path, "symlink")
+                continue
+            if is_dir:
+                if skipped(path) or path == os.path.join(HOME, "Library") or name == "node_modules":
+                    continue
+                if evicted:
+                    emit("evicted", path)
+                    continue
+                try:
+                    child = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                except OSError:
+                    fail("cannot list", path)
+                    continue
+                if name == ".beads":
+                    beads_dir(child, path, top)
+                visit(child, path, top, remotes)
+            elif EXPORT.match(name):
+                emit("export", path, "lines=" + count_lines(fd, name, path))
+            elif name == "backup_state.json" or name.endswith(".darc"):
+                emit("dolt-backup", directory)
+            elif name == ".beads-credential-key":
+                emit("credential", path)
+    finally:
+        os.close(fd)
+
+
+def check_machine():
+    prefixes = os.environ.get("BEADS_INVENTORY_BREW_PREFIXES", "/opt/homebrew:/usr/local")
+    search = os.pathsep.join([os.environ.get("PATH", "")] +
+                             [os.path.join(p, "bin") for p in prefixes.split(":") if p])
+    for folder in dict.fromkeys(part or "." for part in search.split(os.pathsep)):
+        if skipped(os.path.abspath(folder)):
+            continue
+        for tool in ("bd", "dolt"):
+            candidate = os.path.join(os.path.abspath(folder), tool)
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                emit("software", candidate)
+    for prefix in filter(None, prefixes.split(":")):
+        for formula in ("beads", "dolt"):
+            cellar = os.path.join(prefix, "Cellar", formula)
+            if present(cellar):
+                try:
+                    emit("formula", cellar, " ".join(sorted(os.listdir(cellar))))
+                except OSError:
+                    fail("cannot list", cellar)
+    for rel in (".beads-planning", ".config/bd"):
+        if present(os.path.join(HOME, rel)):
+            emit("home", os.path.join(HOME, rel))
+    check_ignore(os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config"),
+                              "git", "ignore"))
+    check_excludes_files([], HOME, HOME)
+    dolt = os.path.join(HOME, ".dolt")
+    if present(dolt):
+        try:
+            children = sorted(os.listdir(dolt))
+        except OSError:
+            fail("cannot list", dolt)
+            children = []
+        for child in children:
+            path = os.path.join(dolt, child)
+            if skipped(path):
+                continue
+            if child == "creds" and os.path.isdir(path):
+                try:
+                    emit("credential", path, "files=%d" % len(os.listdir(path)))
+                except OSError:
+                    fail("cannot list", path)
+            else:
+                emit("dolt-home", path)
+    for rel in (".codex/AGENTS.md", ".config/opencode/AGENTS.md", "AGENTS.md",
+                ".pi/agent/AGENTS.md"):
+        if skipped(os.path.join(HOME, rel)):
+            continue
+        text = read_text(os.path.join(HOME, rel))
+        if isinstance(text, str) and any(rule in text for rule in OLD_RULE):
+            emit("old-instructions", os.path.join(HOME, rel))
+    for rel in (".claude/hooks/beads-ready.sh", ".config/opencode/plugins/beads-ready.js",
+                ".pi/agent/extensions/beads-ready.ts"):
+        if present(os.path.join(HOME, rel)):
+            emit("hook", os.path.join(HOME, rel))
+
+
+def no_downloads():
+    """Turn off iCloud downloads for this process and its children; True if that holds."""
+    if sys.platform != "darwin":
+        return True
+    import ctypes
+    import ctypes.util
+    try:
+        libc = ctypes.CDLL(ctypes.util.find_library("c"), use_errno=True)
+        # IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_PROCESS, ..._OFF
+        return libc.setiopolicy_np(3, 0, 1) == 0 and libc.getiopolicy_np(3, 0) == 1
+    except (OSError, AttributeError):
+        return False
+
+
+def default_roots():
+    roots = [HOME]
+    try:
+        if stat.S_ISDIR(os.stat(ICLOUD).st_mode):
+            roots.append(ICLOUD)
+    except (FileNotFoundError, NotADirectoryError):
+        pass
+    except OSError:
+        fail("cannot stat", ICLOUD)
+    return roots
+
+
+def load_expect(path):
+    keys = set()
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            fields = line.split("\t")
+            if len(fields) < 2 or not fields[0] or not fields[1]:
+                raise ValueError("expect file line without KIND and PATH")
+            keys.add((fields[0], fields[1]))
+    return keys
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="beads-inventory")
+    parser.add_argument("--remotes", action="store_true")
+    parser.add_argument("--expect")
+    parser.add_argument("--skip", action="append", default=[])
+    parser.add_argument("roots", nargs="*")
+    args = parser.parse_args()  # exits 2 on bad arguments
+
+    def directory(path, what):
+        real = os.path.realpath(path)
+        if not os.path.isdir(real):
+            print("beads-inventory: %s is not a directory: %s" % (what, escape(path)),
+                  file=sys.stderr)
+            sys.exit(2)
+        return real
+
+    if not no_downloads():
+        print("beads-inventory: cannot turn off iCloud downloads", file=sys.stderr)
+        return 2
+    roots = [directory(r, "root") for r in args.roots] or default_roots()
+    skips = {directory(s, "--skip") for s in args.skip}
+    SKIPS.update(skips)
+    expected = None
+    if args.expect is not None:
+        try:
+            expected = load_expect(args.expect)
+        except (OSError, ValueError) as problem:
+            print("beads-inventory: cannot use --expect file (%s)" % type(problem).__name__,
+                  file=sys.stderr)
+            return 2
+
+    check_machine()
+    for skip in skips:
+        emit("skipped", skip)
+    for root in roots:
+        walk(root, args.remotes)
+
+    lines = ["\t".join(record) for record in sorted(records)]
+    status = 1 if records else 0
+    if expected is not None:
+        extra = sorted({(k, p) for k, p, _ in records} - expected)
+        lines += ["UNEXPECTED\t%s\t%s" % pair for pair in extra]
+        status = 1 if extra else 0
+    sys.stdout.write("".join(line + "\n" for line in lines))
+    sys.stdout.flush()
+    if errors:
+        print("DISCOVERY ERRORS: %d" % len(errors), file=sys.stderr)
+        for operation, path in errors[:20]:
+            print("%s\t%s" % (operation, path), file=sys.stderr)
+        return 2
+    return status
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except BaseException as problem:  # never let a crash look like a clean or dirty sweep
+        try:
+            print("beads-inventory: incomplete (%s)" % type(problem).__name__, file=sys.stderr)
+        finally:
+            os._exit(2)

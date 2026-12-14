@@ -305,5 +305,17 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertIn("without trying another model", hard["developer_instructions"])
 
 
+    def test_beads_rule(self):
+        bullet = (
+            "- Beads (`bd`) is retired. Never install or run it, and never create a Beads\n"
+            "  store. If you find a `.beads/` directory or other Beads data, do not use,\n"
+            "  migrate, or delete it; tell the user.\n"
+        )
+        for template in (CODEX, OPENCODE):
+            with self.subTest(template=template):
+                text = template.read_text()
+                self.assertEqual(text.count(bullet), 1)
+                self.assertNotIn("has not been migrated: leave it", text)
+
 if __name__ == "__main__":
     unittest.main()

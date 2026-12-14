@@ -372,3 +372,20 @@ in for the same-family review; the eval did not measure that substitution.
 **Revisit**: Frozen until 2027-03-15. Change before then only for a failure
 recorded here, such as a defect that reached a commit and a second reviewer
 would have caught.
+
+## [2026-12-14] Beads archived and removed in stages
+
+**Decision**: Agents never install or run `bd`, because even its read-only
+commands write telemetry and `bd export` migrates a store before exporting.
+They report any `.beads/` directory or other Beads data to the user without
+using, migrating, or deleting it. Beads data is archived privately outside
+every repository, restore-tested, and only then removed, one approved stage at
+a time on each machine. Old backlogs are closed and not imported into `tk`. The
+public-safety scanner still treats an ignored `.beads/` as local state.
+
+**Why**: The 2026-12-11 retirement left stores, settings, software and a
+"leave it untouched" rule behind, which kept a retired tool alive on disk and in
+the instructions.
+
+**Revisit**: Only to recover archived history; restore it from the archive
+rather than reinstalling Beads.
