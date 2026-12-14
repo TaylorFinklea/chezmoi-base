@@ -18,7 +18,7 @@ As of 2026-12-14
 - Trial on hearthops until December 28
 - Issues hold your requests, ideas and decisions; the board and tk stay as they are
 - Agents write issues only in private repos, for work you approved
-> Three hearthops items moved out of tk; your two saved views are still to do
+> Three hearthops items moved out of tk; a private GitHub project lists them
 ### [done] Roles and model routing for any lead
 - One routing section shared by Claude Code, Codex and OpenCode
 - The lead builds; the other provider only when it helps
@@ -35,7 +35,7 @@ As of 2026-12-14
 ### [done] Shared Zed keybindings and Ruff defaults
 
 ## Needs you
-- Save the two GitHub issue views for the hearthops trial
+- Turn on the project's auto-add rule for hearthops issues
 - Read simmersmith's new reference notes before that branch is pushed
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
