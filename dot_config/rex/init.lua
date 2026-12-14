@@ -10,7 +10,6 @@ local prefix = "ctrl+a"
 ------------------------------------------------------------------ windows ---
 rex.bind(prefix .. ">c", "client.tab.new")
 rex.bind(prefix .. ">n", "client.tab.next")
-rex.bind(prefix .. ">p", "client.tab.previous")
 -- Cmd+j/k, in the same direction as the Cmd+Shift+j/k session keys. The Rex
 -- app sends Cmd keys directly; the alt+ forms cover the same keys when Rex
 -- runs in a terminal through Ghostty.
@@ -49,6 +48,52 @@ rex.bind("alt+shift+j", "session.next")
 rex.bind("alt+shift+k", "session.previous")
 rex.bind(prefix .. ">shift+n", "session.new")
 rex.bind(prefix .. ">shift+r", "session.rename")
+
+------------------------------------------------------------------- popups ---
+-- The working directory of the program in the focused terminal, or nil.
+local function focused_dir()
+  local result = rex.block.call("com.superlogical.terminal", "process", {})
+  local foreground = result and result.foreground
+  return foreground and foreground.cwd
+end
+
+-- Pull requests for the focused terminal's repository in gh-dash, in a
+-- floating pane that closes when gh-dash exits. Uses the PR sections in
+-- ~/.config/gh-dash/herdr.yml when that file exists.
+local pr_dash = [[
+unset GH_REPO
+repo=$(GH_PROMPT_DISABLED=1 gh repo view --json nameWithOwner -q .nameWithOwner)
+if [ -n "$repo" ]; then
+  config="$HOME/.config/gh-dash/herdr.yml"
+  [ -f "$config" ] && set -- --config "$config"
+  GH_REPO="$repo" gh dash "$@" && exit 0
+  echo "gh dash failed. Press Enter to close."
+else
+  echo "Cannot open PRs here. Press Enter to close."
+fi
+read -r reply
+]]
+
+rex.action{
+  name  = "github_prs",
+  title = "GitHub Pull Requests",
+  run   = function(ctx)
+    -- Without a known directory Rex would start in $HOME, which could be the
+    -- wrong repository; start in / instead so the popup says it can't open.
+    local dir = focused_dir()
+    if dir == nil or dir == "" then dir = "/" end
+    local _, err = rex.session.new_layer{
+      bounds = { 0.05, 0.05, 0.9, 0.9 },
+      focus  = true,
+      layout = rex.layout.block{
+        flavor  = "com.superlogical.terminal.shell",
+        options = { command = { "/bin/sh", "-c", pr_dash }, cwd = dir },
+      },
+    }
+    if err ~= nil then error(err, 0) end
+  end,
+}
+rex.bind(prefix .. ">p", "github_prs")
 
 -------------------------------------------------------------------- keys ---
 -- Reload this file from inside Rex.
