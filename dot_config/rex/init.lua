@@ -43,6 +43,9 @@ rex.bind(prefix .. ">l", "pane.focus.right")
 rex.bind(prefix .. ">s", "session.switch")
 -- The Rex app's default for this is Cmd+K, which goes to the previous tab here.
 rex.bind("cmd+s", "session.switch")
+-- Programs by status (blocked, failed, done, working), to jump to the one
+-- that needs attention. The Rex app ships no key for it.
+rex.bind("cmd+u", "pane.view_activity")
 -- Cmd+Shift+j/k; the alt+shift+ forms cover the same keys through Ghostty.
 rex.bind("cmd+shift+j", "session.next")
 rex.bind("cmd+shift+k", "session.previous")
