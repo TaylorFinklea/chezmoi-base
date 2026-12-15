@@ -19,6 +19,12 @@ As of 2026-12-14
 - Issues hold your requests, ideas and decisions; the board and tk stay as they are
 - Agents write issues only in private repos, for work you approved
 > Three hearthops items moved out of tk; a private GitHub project lists them
+### [now] Retire Beads
+- Everything archived locally and restore-tested; old backlogs closed for good
+- This Mac: bd and dolt uninstalled, local Beads data removed, new agent rule live
+### [next] Shared memory for every harness
+- One small MEMORY.md per scope for Claude Code, Codex and OpenCode; built-in memory off
+- Plan still in review; nothing is built until you approve it
 ### [done] Roles and model routing for any lead
 - One routing section shared by Claude Code, Codex and OpenCode
 - The lead builds; the other provider only when it helps
@@ -35,18 +41,20 @@ As of 2026-12-14
 ### [done] Shared Zed keybindings and Ruff defaults
 
 ## Needs you
+- Approve each push that removes Beads files from a repo's main branch
 - Turn on the project's auto-add rule for hearthops issues
 - Read simmersmith's new reference notes before that branch is pushed
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-14 Beads archived; this Mac's Beads data, bd and dolt removed
 - 2026-12-13 Routing trimmed: the lead builds, one cross-family review
 - 2026-12-12 New plan roles, unsandboxed agents, Opus reviews diffs
 - 2026-12-11 Harness-neutral roles and routing, checked by two evals
 - 2026-12-11 STATUS.md boards and tk live; Beads stores backed up
-- 2026-12-11 Shared Zed keybindings, Ruff defaults, comment shortcut
 
 ## Not verified
 - The status board on a phone and in the light theme
 - Work-machine activation of the routing changes
 - Headless agy and Claude runs with the new access flags
+- Beads removal on the work Mac
