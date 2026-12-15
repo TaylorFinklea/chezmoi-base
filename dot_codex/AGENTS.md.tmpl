@@ -108,6 +108,12 @@ does not qualify.
 - If `tk` is not installed, report that instead of substituting another
   tracker.
 
+{{ if eq $role "personal" -}}
+## Conductor
+
+In `~/Conductor`, or when the user asks for Conductor mode, use the `conductor` skill to coordinate local project leads. Leave implementation and review routing to those leads. Outside this mode, ordinary project work is unchanged.
+
+{{ end -}}
 ## Communication
 
 Lead with the outcome. Keep updates concise, plain, and evidence-based. Explain what changed, what was checked, blockers, and the user's next action.
