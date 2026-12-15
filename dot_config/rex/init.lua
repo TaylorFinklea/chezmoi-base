@@ -117,3 +117,6 @@ rex.bind(prefix .. ">p", "github_prs")
 rex.bind(prefix .. ">r", "client.config.reload")
 -- Send one literal ctrl+a to the focused terminal.
 rex.bind(prefix .. ">ctrl+a", "pane.send_key", { key = "ctrl+a" })
+
+-- Personal overlay (absent on work Macs).
+pcall(require, "personal")
