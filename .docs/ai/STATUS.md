@@ -1,5 +1,5 @@
 # chezmoi-base status
-As of 2026-12-14
+As of 2026-12-15
 
 ## Agent workflow
 ### [done] Codex works dispatched tasks for Claude
@@ -22,9 +22,9 @@ As of 2026-12-14
 ### [now] Retire Beads
 - Everything archived locally and restore-tested; old backlogs closed for good
 - This Mac: bd and dolt uninstalled, local Beads data removed, new agent rule live
-### [next] Shared memory for every harness
-- One small MEMORY.md per scope for Claude Code, Codex and OpenCode; built-in memory off
-- Plan still in review; nothing is built until you approve it
+### [now] Shared memory for every harness
+- One MEMORY.md per machine and one per project, read by every harness
+- Agents keep them current as a best effort; built-in memory stays on
 ### [done] Roles and model routing for any lead
 - One routing section shared by Claude Code, Codex and OpenCode
 - The lead builds; the other provider only when it helps

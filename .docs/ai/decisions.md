@@ -389,3 +389,18 @@ the instructions.
 
 **Revisit**: Only to recover archived history; restore it from the archive
 rather than reinstalling Beads.
+
+## [2026-12-15] Shared memory is two plain files
+
+**Decision**: Every harness reads `~/.agents/MEMORY.md` for the machine and the
+project's committed `.docs/ai/MEMORY.md`, each at most 20 facts and 5,000
+bytes. The lead keeps them current as a best effort under a rule in the shared
+instructions, with no hooks, loader or rollout tooling. Built-in memory in
+Claude Code and Codex stays on.
+
+**Why**: A planned loader with hooks and a journaled rollout grew past 1,000
+lines for what instruction files already deliver. The owner compares the shared
+files with each harness's own memory before deciding anything further.
+
+**Revisit**: After that comparison, or if agents routinely skip reading or
+updating the files.
