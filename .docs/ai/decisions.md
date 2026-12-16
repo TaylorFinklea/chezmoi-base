@@ -422,3 +422,17 @@ threshold for optional Light work, then split equally suitable delegated
 implementation within each batch. Keep no usage ledger. Work Macs use
 Copilot CLI for dispatched Claude roles with per-task approval. Revisit on
 2027-03-15 or if handoffs cost more than direct work.
+
+## [2026-12-16] Neon stands in for an unavailable family; DeepSeek retired
+
+The owner approved an exception to the freeze. When the other family is out
+of usage or still failing after one retry during an outage, Gemini 4 Neon
+takes its place in every role, building included, and counts as that family
+for reviews and splits. Sign-in, permission and tool failures are still
+reported, and work content still needs the user's approval for each task.
+This replaces the quota-only review fallback and "Gemini takes no
+implementation". The opt-in Ollama Cloud DeepSeek implementer is removed.
+Why: work keeps moving through an outage or usage limit while a second vendor
+still builds or reviews, and one rule replaces several special cases. Revisit
+on 2027-03-15 or if a Neon-built change ships a defect the usual reviewer
+would have caught.

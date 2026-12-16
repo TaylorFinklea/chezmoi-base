@@ -1,4 +1,3 @@
-import re
 import subprocess
 import tempfile
 import tomllib
@@ -50,7 +49,11 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         "Only local leads dispatch or commit.", "Cloud threads may research, plan and review only.",
                         "Final recaps normally take 2–4 sentences.", "summarize verification and material gaps",
                         "a next action only if needed", "Expand for risks, required disclosures",
-                        "frozen until 2027-03-15", "Gemini takes no implementation.",
+                        "frozen until 2027-03-15",
+                        "Fallback: when the other family is unavailable, because it is out of usage or still failing "
+                        "after one retry during an outage, Gemini 4 Neon (`gemini-4-neon-high`) takes its place in every "
+                        "role and counts as that family under every rule.",
+                        "The lead tells the user when Neon stood in.",
                         "A failed task returns to the lead with its evidence.",
                         "Report permission, authentication, and tool failures instead of switching models.",
                         "- Do not dispatch other agents, plan or split work (unless you are the architect, whose task is "
@@ -65,7 +68,8 @@ class CodexReviewPolicyTests(unittest.TestCase):
                                   "### Who builds", "### Model tiers", "### Roles\n", "retries once at the next tier",
                                   "the other lane takes its tasks", "lane counting", "Gemini 4 Hydrogen",
                                   "Implementers are Claude models by default", "Codex builds when Claude is out of quota",
-                                  "Claude builds by default"):
+                                  "Claude builds by default", "Gemini takes no implementation.", "out of quota",
+                                  "The same fallbacks apply to the plan reviewer", "Gemini as the fallback reviewer"):
                         self.assertNotIn(stale, rendered)
                     self.assertIn("Dispatched <role>: task <id> (tier: <tier>, lane: <lane>)", rendered)
                     self.assertNotIn("| Plan reviewer |", rendered)
@@ -89,13 +93,15 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertIn("A read-only role pipes the brief, plan, or diff on standard input instead, and changes no files.",
                                   dispatching)
                     agy, = [line for line in dispatching.splitlines() if line.startswith("- Gemini,")]
-                    self.assertIn("--output-format json --print-timeout 10m --mode auto`", agy)
+                    self.assertIn("- Gemini, from any lead, every role:", agy)
+                    self.assertIn("from the repository root or the implementer's own worktree", agy)
+                    self.assertIn("--model gemini-4-neon-high --add-dir <packet directory> --output-format json "
+                                  "--print-timeout 30m --mode auto`", agy)
                     self.assertNotIn("--sandbox", agy)
-                    self.assertIn("it may run read-only commands such as tests, and makes no edits", agy)
+                    self.assertIn("A read-only role may run read-only commands such as tests and makes no edits.", agy)
                     self.assertIn("JSON `status` `SUCCESS`, empty or absent `denied_actions`, and a nonempty `response` "
                                   "that addresses the packet", agy)
-                    self.assertIn("Never use `--dangerously-skip-permissions`, and confirm the working tree is unchanged "
-                                  "afterward.", agy)
+                    self.assertIn("Never use `--dangerously-skip-permissions`.", agy)
                     self.assertIn("- A Codex lead must run with `danger-full-access`, set in its own configuration, so it "
                                   "can start the other CLIs.", dispatching)
                     self.assertIn("Never put credentials in it.", dispatching)
@@ -134,28 +140,20 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         "session with no implementation role, from the family that did not build it: GPT-6.3 Astra at "
                         "high for Claude-built work, Opus 5.5 at medium for Codex-built work.",
                         "A security-sensitive change gets both, and so does a change both families built or one built "
-                        "by any other model.",
+                        "by any other model; work Neon built as a stand-in counts as that family's.",
                         "Re-review material changes introduced by repairs or integration before committing.",
-                        "If the reviewing provider is out of quota, Gemini 4 Neon (`gemini-4-neon-high`) fills that one "
-                        "slot; a change that needs both reviews while both providers are out of quota is blocked.",
-                        "For work-task content, Providers decides instead: a provider the user has not approved for that "
-                        "task never reviews it, Neon included.",
-                        "Where the reviewing provider is not approved, the lead's own provider fills that review in its "
-                        "own fresh read-only session, Opus 5.5 at medium or GPT-6.3 Astra at high, and the lead tells "
-                        "the user whenever a change was committed without a cross-family review.",
+                        "The lead tells the user whenever a change was committed without a cross-family review.",
                         "- A material change alters executable behavior, agent instructions, security controls, or data "
                         "semantics.",
                         "Independence means a fresh session, so the model that implemented may review in a new one.",
-                        "The same fallbacks apply to the plan reviewer, at high.",
                         "If a required review cannot be filled, the change stays uncommitted and is reported as blocked.",
                     ):
                         self.assertIn(sentence, diff_review)
                     for stale in ("two reviews", "A Light task needs one review"):
                         self.assertNotIn(stale, rendered)
                     providers = rendered.split("### Providers\n", 1)[1].split(END, 1)[0]
-                    self.assertIn("- These provider rules override every default and fallback above, including the lead's "
-                                  "choice of the other provider as implementer and Gemini as the fallback reviewer.",
-                                  providers)
+                    self.assertIn("- These provider rules override every default and fallback above, the Gemini fallback "
+                                  "included.", providers)
                     self.assertIn("OpenCode review agents may add read-only reviews beyond the required ones. They have standing", providers)
                     self.assertIn("across all repositories", providers)
                     self.assertIn("packet scrubbing", providers)
@@ -168,13 +166,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                                       "to Claude Code, Codex, and Antigravity, as these rules route them", providers)
                     else:
                         self.assertNotIn("On personal tasks,", rendered)
-                        self.assertNotRegex(rendered, "(?i)ollama|deepseek")
-                    if role == "personal":
-                        for rule in ("explicit opt-in for that personal task", "deepseek-worker codex",
-                                     "deepseek-worker claude", "Never send work content",
-                                     "Both families review its material changes."):
-                            self.assertIn(rule, providers)
-                        self.assertEqual(re.findall(r"deepseek-v[^ `]+", rendered), ["deepseek-v4.1-flash:1214-cloud"])
+                    self.assertNotRegex(rendered, "(?i)ollama|deepseek")
                     if template == CODEX:
                         self.assertIn("When Plans requires a plan, or the user asks for staged work, get a reviewed plan as "
                                       "Plans describes, present it as up to three outcome-based milestones with observable "

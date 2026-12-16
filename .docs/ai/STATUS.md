@@ -27,9 +27,9 @@ As of 2026-12-16
 - Personal Macs can use Codex or Claude Code, with Sol or Fable by request
 - On work Macs Codex leads and Copilot CLI runs approved Claude assignments
 - Offload mechanical work when it saves at least half the lead context
-- Independent reviews remain in place with Gemini available by CLI or ACP
+- Independent reviews remain; Gemini Neon stands in for an unavailable family in every role
 - Managed OMP integrations retired in both overlays
-> Routing active on this Mac, awaiting activation on the work Mac
+> Routing active on this Mac; the Neon fallback is committed but not yet applied on either Mac
 
 ## Editors
 ### [done] Neovim Python setup
@@ -44,14 +44,14 @@ As of 2026-12-16
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-16 Gemini Neon stands in when Codex or Claude is unavailable; DeepSeek retired.
 - 2026-12-16 Added a cutoff for light work and a tie-break for independent assignments.
 - 2026-12-15 Simplified leadership rules and retired managed OMP.
 - 2026-12-15 Shared memory files that every harness reads
 - 2026-12-15 Beads removed from GitHub main branches; old backlogs archived
-- 2026-12-14 Beads archived; this Mac's Beads data, bd and dolt removed
 
 ## Not verified
 - The status board on a phone and in the light theme
 - Work Copilot CLI access, model availability and effort selection
-- Headless agy and Claude runs with the new access flags
+- Headless agy and Claude runs with the new access flags, including Neon as a builder
 - Work Mac: routing changes, Beads removal and shared memory
