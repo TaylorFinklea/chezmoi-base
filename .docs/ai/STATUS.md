@@ -29,7 +29,7 @@ As of 2026-12-16
 - Offload mechanical work when it saves at least half the lead context
 - Independent reviews remain; Gemini Neon stands in for an unavailable family in every role
 - Managed OMP integrations retired in both overlays
-> Routing active on this Mac; the Neon fallback is committed but not yet applied on either Mac
+> Routing, including the Neon fallback, active on this Mac; awaiting the work Mac
 
 ## Editors
 ### [done] Neovim Python setup
