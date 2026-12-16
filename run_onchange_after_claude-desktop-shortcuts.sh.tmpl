@@ -1,0 +1,8 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.destDir .chezmoi.homeDir) -}}
+#!/bin/sh
+# Sets Claude desktop's custom shortcuts while Claude is closed; when it is
+# open this changes nothing, and `claude-desktop-shortcuts --restart` applies them.
+# Skipped for a temporary destination: the app's config is under the real home.
+# claude-desktop-shortcuts sha256: {{ include "private_dot_local/bin/executable_claude-desktop-shortcuts" | sha256sum }}
+exec python3 "{{ .chezmoi.sourceDir }}/private_dot_local/bin/executable_claude-desktop-shortcuts" --if-idle
+{{ end -}}

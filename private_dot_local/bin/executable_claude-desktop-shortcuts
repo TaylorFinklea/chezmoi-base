@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Set Claude desktop's custom keyboard shortcuts.
+
+Cmd+J / Cmd+K move to the next / previous session (or chat or task) and
+Cmd+Shift+P opens the command palette. The app's own defaults for those keys
+move: the terminal pane to Ctrl+` and the preview pane to Cmd+Shift+B alone.
+
+Claude keeps its config in memory and rewrites the file, so this writes only
+while Claude is closed. --restart quits Claude, writes, and reopens it; it
+detaches first so it survives Claude closing the terminal it was started from.
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+BUNDLE_ID = "com.anthropic.claudefordesktop"
+
+# Action names and key syntax are the app's own (preferences.epitaxyPrefs.customShortcuts).
+SHORTCUTS = {
+    "next_session": "cmd+j",
+    "previous_session": "cmd+k",
+    "command_palette": "shift+cmd+p",
+    # The defaults these replace would collide with the keys above.
+    "toggle_terminal_pane": "ctrl+`",  # default Cmd+J
+    "toggle_preview_pane": "shift+cmd+b",  # defaults Cmd+Shift+B and Cmd+Shift+P
+}
+
+LOG_PATH = Path.home() / "Library/Logs/claude-desktop-shortcuts.log"
+QUIT_TIMEOUT_SECONDS = 60
+OSASCRIPT_TIMEOUT_SECONDS = 10
+
+
+def config_path() -> Path:
+    override = os.environ.get("CLAUDE_DESKTOP_CONFIG")
+    if override:
+        return Path(override)
+    return Path.home() / "Library/Application Support/Claude/claude_desktop_config.json"
+
+
+def claude_running() -> bool:
+    override = os.environ.get("CLAUDE_DESKTOP_RUNNING")
+    if override in ("0", "1"):
+        return override == "1"
+    # Only an explicit "false" counts as closed: anything else may be a running app.
+    try:
+        result = subprocess.run(
+            ["osascript", "-e", f'application id "{BUNDLE_ID}" is running'],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            check=False,
+            timeout=OSASCRIPT_TIMEOUT_SECONDS,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return True
+    return not (result.returncode == 0 and result.stdout.strip() == "false")
+
+
+def section(parent: dict, key: str, where: str) -> dict:
+    """Return parent[key], creating it when absent or null; refuse any other type."""
+    value = parent.get(key)
+    if value is None:
+        value = parent[key] = {}
+    if not isinstance(value, dict):
+        raise ValueError(f"{where}.{key} is not a JSON object; nothing changed")
+    return value
+
+
+def apply(path: Path) -> str:
+    """Merge SHORTCUTS into the config. Returns 'written' or 'unchanged'."""
+    if path.is_symlink():
+        raise ValueError(f"{path} is a symlink; nothing changed")
+    text = path.read_text(encoding="utf-8")
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} does not hold a JSON object; nothing changed")
+
+    epitaxy = section(section(data, "preferences", "config"), "epitaxyPrefs", "preferences")
+    current = epitaxy.get("customShortcuts")
+    merged = {**section(epitaxy, "customShortcuts", "preferences.epitaxyPrefs"), **SHORTCUTS}
+    if merged == current:
+        return "unchanged"
+    epitaxy["customShortcuts"] = merged
+
+    out = json.dumps(data, indent=2, ensure_ascii=False)
+    if text.endswith("\n"):
+        out += "\n"
+    mode = path.stat().st_mode & 0o7777
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(out)
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+    return "written"
+
+
+def apply_when_closed(if_idle: bool) -> int:
+    path = config_path()
+    soft = 0 if if_idle else 1
+    if not path.exists():
+        print(f"claude-desktop-shortcuts: {path} not found; open and quit Claude once, then rerun")
+        return soft
+    if claude_running():
+        print("claude-desktop-shortcuts: Claude is running; quit it first, or run with --restart")
+        return soft
+    try:
+        status = apply(path)
+    except (OSError, ValueError) as error:  # json.JSONDecodeError is a ValueError
+        print(f"claude-desktop-shortcuts: {error}")
+        return soft
+    print(f"claude-desktop-shortcuts: shortcuts {'set' if status == 'written' else 'already set'}")
+    return 0
+
+
+def restart() -> int:
+    if os.environ.get("CLAUDE_DESKTOP_SHORTCUTS_DETACHED") != "1":
+        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(LOG_PATH, "a", encoding="utf-8") as log:
+            subprocess.Popen(
+                [sys.executable, os.path.abspath(__file__), "--restart"],
+                env={**os.environ, "CLAUDE_DESKTOP_SHORTCUTS_DETACHED": "1"},
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=log,
+                start_new_session=True,
+            )
+        print(f"claude-desktop-shortcuts: quitting Claude, setting shortcuts, reopening it; log: {LOG_PATH}")
+        return 0
+
+    print(time.strftime("%Y-%m-%d %H:%M:%S"), "restart")
+    path = config_path()
+    if not path.exists():
+        print(f"claude-desktop-shortcuts: {path} not found; nothing changed")
+        return 1
+    code = 1
+    try:
+        if claude_running():
+            try:
+                subprocess.run(
+                    ["osascript", "-e", f'tell application id "{BUNDLE_ID}" to quit'],
+                    check=False,
+                    timeout=QUIT_TIMEOUT_SECONDS,
+                )
+            except subprocess.TimeoutExpired:
+                pass  # Claude may still be shutting down; the wait below decides
+            deadline = time.monotonic() + QUIT_TIMEOUT_SECONDS
+            while claude_running():
+                if time.monotonic() > deadline:
+                    raise TimeoutError("Claude did not quit; nothing changed")
+                time.sleep(0.5)
+        print(f"claude-desktop-shortcuts: shortcuts {apply(path)}")
+        code = 0
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:  # TimeoutError is an OSError
+        print(f"claude-desktop-shortcuts: {error}")
+    finally:
+        # Reopen on every path; for a Claude that never quit this only brings it forward.
+        try:
+            reopened = subprocess.run(["open", "-b", BUNDLE_ID], check=False, timeout=30).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            reopened = False
+        if not reopened:
+            print("claude-desktop-shortcuts: could not reopen Claude; open it yourself")
+            code = 1
+    return code
+
+
+def main() -> int:
+    sys.stdout.reconfigure(errors="backslashreplace")  # a diagnostic must never crash an unattended run
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--if-idle", action="store_true", help="exit 0 without changes when Claude is running")
+    mode.add_argument("--restart", action="store_true", help="quit Claude, set the shortcuts, and reopen it")
+    args = parser.parse_args()
+    if args.restart:
+        return restart()
+    try:
+        return apply_when_closed(args.if_idle)
+    except Exception as error:  # an unattended run must never abort chezmoi sync
+        if not args.if_idle:
+            raise
+        print(f"claude-desktop-shortcuts: skipped: {error!r}")
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
