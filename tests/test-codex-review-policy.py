@@ -44,16 +44,13 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     for token in RETIRED[1:] + ("OpenCode lead", "Advisor only", "OMP"):
                         self.assertNotIn(token, rendered)
                     for sentence in (
-                        "Only Codex and Claude Code may lead.",
-                        "Default to GPT-6.3 Astra in Codex and Opus 5.5 in Claude Code",
-                        "Honor an explicit choice of GPT-6.2 Sol (`gpt-6.2-sol`) in Codex or Fable 5.2 in Claude Code.",
                         "Sol never takes dispatched roles. Fable dispatch is Advisor-only.",
                         "Build directly by default.", "Keep tightly coupled steps together.",
                         "The user explicitly requests those subagents and background workers.",
                         "Only local leads dispatch or commit.", "Cloud threads may research, plan and review only.",
                         "Final recaps normally take 2–4 sentences.", "summarize verification and material gaps",
                         "a next action only if needed", "Expand for risks, required disclosures",
-                        "frozen until 2027-03-15", "No quotas or balancing.", "Gemini takes no implementation.",
+                        "frozen until 2027-03-15", "Gemini takes no implementation.",
                         "A failed task returns to the lead with its evidence.",
                         "Report permission, authentication, and tool failures instead of switching models.",
                         "- Do not dispatch other agents, plan or split work (unless you are the architect, whose task is "
@@ -63,7 +60,8 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     ):
                         self.assertIn(sentence, expected)
                         self.assertIn(sentence, rendered)
-                    for stale in ("at most 20 added plus deleted lines", "lane with fewer of the last 20",
+                    for stale in ("Use the lead's family by default", "No quotas or balancing.",
+                                  "Build a one-task change yourself", "at most 20 added plus deleted lines", "lane with fewer of the last 20",
                                   "### Who builds", "### Model tiers", "### Roles\n", "retries once at the next tier",
                                   "the other lane takes its tasks", "lane counting", "Gemini 4 Hydrogen",
                                   "Implementers are Claude models by default", "Codex builds when Claude is out of quota",
@@ -90,11 +88,6 @@ class CodexReviewPolicyTests(unittest.TestCase):
                                   '-C <worktree> "<assignment>" < /dev/null`', dispatching)
                     self.assertIn("A read-only role pipes the brief, plan, or diff on standard input instead, and changes no files.",
                                   dispatching)
-                    self.assertIn('`claude -p "<assignment>" --model <opus|haiku|fable> --effort <effort> '
-                                  '--permission-mode auto`', dispatching)
-                    self.assertIn("For a read-only role, add `--no-session-persistence` and put the request and the diff "
-                                  "or plan on standard input.", dispatching)
-                    self.assertIn("never the diff in command arguments", dispatching)
                     agy, = [line for line in dispatching.splitlines() if line.startswith("- Gemini,")]
                     self.assertIn("--output-format json --print-timeout 10m --mode auto`", agy)
                     self.assertNotIn("--sandbox", agy)
@@ -113,7 +106,6 @@ class CodexReviewPolicyTests(unittest.TestCase):
                                  "--permission-mode acceptEdits", "--allowedTools", "--sandbox", "--mode plan"):
                         self.assertNotIn(flag, rendered)
                     self.assertEqual([line for line in rendered.splitlines() if "-s workspace-write" in line], [])
-                    self.assertIn("use the subscription sign-in only: never an API key or metered API usage", rendered)
                     self.assertIn("An implementer leaves its change uncommitted", rendered)
                     plans = rendered.split("### Plans\n", 1)[1].split("\n### ", 1)[0]
                     for sentence in (
@@ -121,8 +113,8 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         "systems, and when the user asks for a plan or for staged work.",
                         "Everything else starts without one; the lead still asks before any decision that would "
                         "materially affect behavior, scope, security, data, or external state.",
-                        "The architect writes it in a fresh subagent at xhigh, from the lead's own family: Opus 5.5 "
-                        "for Claude Code, GPT-6.3 Astra for Codex.",
+                        "The architect writes it in a fresh subagent at xhigh, from the lead's own family: "
+                        + ("Opus 5.5 for Claude Code, " if role == "personal" else "") + "GPT-6.3 Astra for Codex.",
                         "One fresh read-only session from the other family reviews it: GPT-6.3 Astra at high for an "
                         "Opus plan, Opus 5.5 at high for an Astra plan.",
                         "The lead checks each finding against source, adopts it or rejects it with a one-line reason, "
@@ -187,8 +179,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         self.assertIn("When Plans requires a plan, or the user asks for staged work, get a reviewed plan as "
                                       "Plans describes, present it as up to three outcome-based milestones with observable "
                                       "acceptance criteria, and wait for approval.", rendered)
-                        self.assertIn("Build a one-task change yourself, as The lead under Roles and model routing "
-                                      "describes.", rendered)
+                        self.assertIn("Follow Roles and model routing for direct work and delegation.", rendered)
                         self.assertIn("Whoever builds a task owns its builds and tests.", rendered)
                         self.assertIn("- Never print, log, commit, or place credentials in command arguments.", rendered)
                         self.assertIn("If a required role or review is unavailable, report the blocker; do not count "
@@ -211,6 +202,54 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         self.assertIn("required plan and diff reviews and which providers may receive task content", rendered)
                         self.assertNotRegex(rendered.lower(), r"third-party[^.\n]*review[^.\n]*optional")
                         self.assertIn("never print, log, commit, or place credentials in command arguments", rendered)
+
+    def test_light_cutoff_and_dispatch_ties(self):
+        for role in ("personal", "work"):
+            policy = self.render(role, ROUTING)
+            for rule in (
+                "bounded lookups, extracting facts from long output, or exact mechanical changes with a named check",
+                "Light workers make no design decisions.",
+                "Light work to offload to Luna or Haiku where Providers allow.", "Batch related items",
+                "lead context to brief, read back, integrate and verify",
+                "at least twice that context (2:1). If unsure, do it directly.",
+                "Explicit requests and required roles take precedence.",
+                "Subject to Providers, choose eligible implementers by tier, task fit and available usage.",
+                "Split equally suitable independent assignments in each batch evenly between OpenAI and Anthropic.",
+                "Give a single tie or odd extra to the family opposite the lead.",
+                "Never split work just to balance. Exclude reviews and keep no historical counters.",
+            ):
+                self.assertIn(rule, policy)
+
+    def test_claude_transport_by_machine(self):
+        personal = self.render("personal", ROUTING)
+        work = self.render("work", ROUTING)
+        for rule in (
+            "Only Codex and Claude Code may lead.",
+            "Default to GPT-6.3 Astra in Codex and Opus 5.5 in Claude Code",
+            "Honor an explicit choice of GPT-6.2 Sol (`gpt-6.2-sol`) in Codex or Fable 5.2 in Claude Code.",
+            '`claude -p "<assignment>" --model <opus|haiku|fable> --effort <effort> --permission-mode auto`',
+            "For a read-only role, add `--no-session-persistence` and put the request and the diff or plan on standard input.",
+            "use the subscription sign-in only: never an API key or metered API usage",
+            "never the diff in command arguments",
+        ):
+            self.assertIn(rule, personal)
+            self.assertNotIn(rule, work)
+        self.assertNotIn("copilot", personal.lower())
+        for rule in (
+            "Only Codex may lead on work Macs.", "GitHub Copilot CLI runs dispatched Claude roles only.",
+            "Before sharing content, confirm task approval for this route, organization access, model and effort.",
+            "copilot --model=<id> --effort=<effort>", "claude-opus-5.5", "claude-haiku-5.5",
+            "Pipe the assignment and any plan or diff on standard input.",
+            "the implementer’s own worktree", "per approved path.",
+            "Limit shell approvals to named checks.", "Never pass a diff in arguments.",
+            "Read-only roles change no files and use `--deny-tool=write`",
+            "Authorize edits only for implementers with `--allow-tool='write(<assigned-path>)'`",
+            "Verify the effective model and effort.", "Block on missing access, denied actions or unverifiable selection.",
+            "Count Claude as Anthropic for assignment and review independence.",
+        ):
+            self.assertIn(rule, work)
+        for stale in ("claude -p", "Claude Remote Control", "--model=auto", "--allow-all", "subscription limit"):
+            self.assertNotIn(stale, work)
 
     def test_claude_work_rules_and_lead_only_models(self):
         claude = ROOT / "dot_claude/rules/agent-routing.md.tmpl"

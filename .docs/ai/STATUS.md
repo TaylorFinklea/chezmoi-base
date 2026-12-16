@@ -1,5 +1,5 @@
 # chezmoi-base status
-As of 2026-12-15
+As of 2026-12-16
 
 ## Agent workflow
 ### [done] STATUS.md and tk standard
@@ -24,8 +24,9 @@ As of 2026-12-15
 - One MEMORY.md per machine and one per project, read by every harness
 - Agents keep them current as a best effort; built-in memory stays on
 ### [done] Codex and Claude Code leadership
-- Astra and Opus default to direct work with concise recaps
-- Sol and Fable can lead by request
+- Personal Macs can use Codex or Claude Code, with Sol or Fable by request
+- On work Macs Codex leads and Copilot CLI runs approved Claude assignments
+- Offload mechanical work when it saves at least half the lead context
 - Independent reviews remain in place with Gemini available by CLI or ACP
 - Managed OMP integrations retired in both overlays
 > Source only, awaiting activation on each Mac
@@ -43,13 +44,14 @@ As of 2026-12-15
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-16 Added a cutoff for light work and a tie-break for independent assignments.
 - 2026-12-15 Simplified leadership rules and retired managed OMP.
 - 2026-12-15 Shared memory files that every harness reads
 - 2026-12-15 Beads removed from GitHub main branches; old backlogs archived
 - 2026-12-14 Beads archived; this Mac's Beads data, bd and dolt removed
-- 2026-12-13 Routing trimmed: the lead builds, one cross-family review
 
 ## Not verified
 - The status board on a phone and in the light theme
+- Work Copilot CLI access, model availability and effort selection
 - Headless agy and Claude runs with the new access flags
 - Work Mac: routing changes, Beads removal and shared memory

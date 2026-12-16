@@ -413,3 +413,12 @@ Keep independent reviews and provider limits, and allow either lead to use
 the Gemini CLI or ACP with equivalent evidence. The overlays retired managed
 OMP before base removed its shared include. Live installs remain untouched.
 Revisit on 2027-03-15 or for a recorded failure.
+
+## [2026-12-16] Delegate for savings before balancing
+
+The previous family preference left cross-family implementation uneven.
+The owner approved an exception to the freeze. Use a rough 2:1 lead-context
+threshold for optional Light work, then split equally suitable delegated
+implementation within each batch. Keep no usage ledger. Work Macs use
+Copilot CLI for dispatched Claude roles with per-task approval. Revisit on
+2027-03-15 or if handoffs cost more than direct work.
