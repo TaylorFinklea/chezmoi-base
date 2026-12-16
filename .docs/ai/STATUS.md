@@ -45,7 +45,6 @@ As of 2026-12-15
 - Turn on the project's auto-add rule for hearthops issues
 - Read simmersmith's new reference notes before that branch is pushed
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
-- Decide whether to restore the stashed Codex and OMP lead change
 
 ## Recently delivered
 - 2026-12-15 Shared memory files that every harness reads
