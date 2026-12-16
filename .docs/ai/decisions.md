@@ -404,3 +404,12 @@ files with each harness's own memory before deciding anything further.
 
 **Revisit**: After that comparison, or if agents routinely skip reading or
 updating the files.
+
+## [2026-12-15] User-approved routing exception
+
+The owner explicitly approved this change during the freeze. Codex and
+Claude Code are the only leads. Prefer direct execution and short recaps.
+Keep independent reviews and provider limits, and allow either lead to use
+the Gemini CLI or ACP with equivalent evidence. The overlays retired managed
+OMP before base removed its shared include. Live installs remain untouched.
+Revisit on 2027-03-15 or for a recorded failure.

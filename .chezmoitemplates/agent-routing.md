@@ -2,15 +2,14 @@
 <!-- agent-routing:begin -->
 ## Roles and model routing
 
-These rules are the same whichever harness is the lead: Claude Code, Codex, or OpenCode. "The lead" is the session the user is talking to. They are frozen until 2027-03-15: change them before then only for a failure recorded in chezmoi-base's `decisions.md`.
+Only Codex and Claude Code may lead. The user's active session leads. These rules are frozen until 2027-03-15 except for failures recorded in chezmoi-base's `decisions.md`.
 
 ### The lead
 
-- The lead talks to the user, does the work, verifies it, edits STATUS.md, and commits. Default lead: Claude Code on Opus 5.5 at high effort. A Codex lead runs GPT-6.3 Astra at high effort. An OpenCode lead runs whichever model it is configured with and follows the same rules.
-- The lead builds a change itself when it is one task, and builds every task it does not dispatch, one after another, including its builds and tests. It dispatches implementers, each in its own worktree, when approved work splits into tasks that can run at the same time, when a task needs isolation from the lead's checkout, when the other provider is the better builder as Models describes, or when the user asks for a worker to build it.
-- The user asks every lead to dispatch the architect, the reviewers, read-only explorers, and those implementers as these rules require. This is the explicit request a harness needs before it spawns subagents or background workers; do not wait to be asked again. If dispatching is blocked, report the blocker to the user.
-- When something external is running (CI, a deploy, a long job, a dispatched worker), start it in the background and use its completion notification; never hold a turn open by polling.
-- The lead runs locally in Herdr, one lead pane per project; a Claude Code lead keeps Remote Control on. Only a local lead dispatches workers or commits, because only it can run the other harnesses' CLIs; workers still edit their own worktrees. Cloud threads (Claude Projects threads and claude.ai/code sessions) may research, plan, and review, but never implement or commit.
+- Default to GPT-6.3 Astra in Codex and Opus 5.5 in Claude Code at high effort. Honor an explicit choice of GPT-6.2 Sol (`gpt-6.2-sol`) in Codex or Fable 5.2 in Claude Code. Treat Sol as OpenAI and Fable as Anthropic for all rules below. Never auto-select either alternative.
+- Own scope, integration, verification, STATUS.md and commits. Build directly by default. Delegate only for independent parallel work, context isolation, a clear advantage in capability or usage, a user request, or a required role below. Keep tightly coupled steps together. The user explicitly requests those subagents and background workers. Report blocked dispatches.
+- Only local leads dispatch or commit. Use one local lead pane per project and keep Claude Remote Control on. Cloud threads may research, plan and review only. Start long jobs in the background and use completion notifications instead of polling.
+- Final recaps normally take 2–4 sentences. Lead with the outcome, summarize verification and material gaps, and give a next action only if needed. Skip the process log. Expand for risks, required disclosures, decisions or requested detail.
 
 ### Models
 
@@ -19,12 +18,11 @@ A tier is a model at a specific effort. Every dispatch passes the effort explici
 - Advanced: Opus 5.5 or GPT-6.3 Astra (`gpt-6.3-astra`) at high.
 - Standard: Opus 5.5 or GPT-6.3 Astra at medium.
 - Light: Haiku 5.5 or GPT-6 Luna (`gpt-6-luna`).
-- No tier: Fable 5.2, which is used only as the Advisor.
-- Never: GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra at any effort, or Sonnet at max.
+- Never: GPT-6.2 Astra, GPT-6.1 Terra at any effort, or Sonnet at max.
 
 Choosing a tier, in this order: Advanced when the task is security-sensitive, open-ended design, depends on subtle invariants, or already failed at Standard. Otherwise Light when the assignment gives the exact changes and the worker makes no decisions: renames, listed replacements, extraction, version bumps. Writing new code, tests, or prose is never Light, however clear the specification. Otherwise Standard.
 
-The lead's own family builds by default, whether the lead builds the task or dispatches it: Opus 5.5 for Advanced and Standard and Haiku 5.5 for Light under a Claude lead; GPT-6.3 Astra for Advanced and Standard and Luna for Light under an OpenAI lead. A lead on any other model builds its own one-task changes, unless that model is Gemini or on the Never list, and dispatches to either provider. The lead may give a task to the other provider when parallelism, independent execution, task suitability, or usage conservation makes that beneficial, and does so when the user asks. There is no lane balancing and no assignment tracking. Gemini takes no implementation. A failed task returns to the lead with its evidence. Report permission, authentication, and tool failures instead of switching models.
+Use the lead's family by default (Astra or Luna for Codex, Opus or Haiku for Claude Code). Use the other family when it helps or the user asks, subject to Providers. No quotas or balancing. Sol never takes dispatched roles. Fable dispatch is Advisor-only. Gemini takes no implementation. A failed task returns to the lead with its evidence. Report permission, authentication, and tool failures instead of switching models.
 
 ### Dispatching
 
@@ -33,9 +31,9 @@ Every assignment starts with the line `Dispatched <role>: task <id> (tier: <tier
 Dispatched agents get the same access as a native Claude Code subagent, with no sandbox, unless their command says otherwise. The assignment and the dispatched-run rules set what a role may do. After any read-only role, the lead confirms that the working tree is unchanged.
 
 - Codex, from any lead, every role: `codex exec -m gpt-6.3-astra -c model_reasoning_effort=<effort> -s danger-full-access -C <worktree> "<assignment>" < /dev/null` (use `-m gpt-6-luna` for Light). A read-only role pipes the brief, plan, or diff on standard input instead, and changes no files.
-- Claude, from a Claude Code lead: a native subagent with the role's model and effort. From a Codex or OpenCode lead, every role: run `claude -p "<assignment>" --model <opus|haiku|fable> --effort <effort> --permission-mode auto` from the worktree. For a read-only role, add `--no-session-persistence` and put the request and the diff or plan on standard input. Use the subscription sign-in only: never an API key or metered API usage, and never the diff in command arguments.
+- Claude, from a Claude Code lead: a native subagent with the role's model and effort. From Codex: run `claude -p "<assignment>" --model <opus|haiku|fable> --effort <effort> --permission-mode auto` from the worktree. For a read-only role, add `--no-session-persistence` and put the request and the diff or plan on standard input. For Anthropic models use the subscription sign-in only: never an API key or metered API usage, and never the diff in command arguments.
 - Gemini, from any lead, read-only: write the plan or diff to a packet file in a dedicated directory and run, from the repository root, `agy --print "<request naming the packet path>" --model <model> --add-dir <packet directory> --output-format json --print-timeout 10m --mode auto`. agy ignores standard input. Tell it that it may run read-only commands such as tests, and makes no edits. It counts only on a successful exit, JSON `status` `SUCCESS`, empty or absent `denied_actions`, and a nonempty `response` that addresses the packet. Never use `--dangerously-skip-permissions`, and confirm the working tree is unchanged afterward.
-- An OpenCode lead may use OpenCode's own agents for implementation, with a model and effort these rules allow and the same assignment line; under an OpenCode lead, the architect, the plan reviews, the diff reviews, and the Advisor always use the commands above, so their safeguards and acceptance checks apply.
+- Either lead may instead use `agy acp` through an ACP client with the same model, packet, permissions and read-only scope. Require confirmed model selection, a successful `session/prompt` result with `stopReason: end_turn`, a substantive answer to the packet, no failed, denied, cancelled or pending operations, and an unchanged tree. If the client cannot verify these, use the CLI. Neither transport changes review eligibility.
 - A Codex lead must run with `danger-full-access`, set in its own configuration, so it can start the other CLIs.
 
 ### A dispatched run
@@ -52,7 +50,7 @@ The model lists above govern the models a lead dispatches to; they do not restri
 
 ### Plans
 
-A plan is required for security-sensitive changes, for changes to persistent data or external systems, and when the user asks for a plan or for staged work. Everything else starts without one; the lead still asks before any decision that would materially affect behavior, scope, security, data, or external state. The architect writes it in a fresh subagent at xhigh, from the lead's own family: Opus 5.5 under a Claude lead (Claude Code, or OpenCode on a Claude model), GPT-6.3 Astra under an OpenAI lead (Codex, or OpenCode on an OpenAI model), GPT-6.3 Astra under any other lead. One fresh read-only session from the other family reviews it: GPT-6.3 Astra at high for an Opus plan, Opus 5.5 at high for an Astra plan. The lead checks each finding against source, adopts it or rejects it with a one-line reason, revises the plan, and asks the user to approve it. If the required plan review cannot be filled, implementation does not start and the lead reports it as blocked.
+A plan is required for security-sensitive changes, for changes to persistent data or external systems, and when the user asks for a plan or for staged work. Everything else starts without one; the lead still asks before any decision that would materially affect behavior, scope, security, data, or external state. The architect writes it in a fresh subagent at xhigh, from the lead's own family: Opus 5.5 for Claude Code, GPT-6.3 Astra for Codex. One fresh read-only session from the other family reviews it: GPT-6.3 Astra at high for an Opus plan, Opus 5.5 at high for an Astra plan. The lead checks each finding against source, adopts it or rejects it with a one-line reason, revises the plan, and asks the user to approve it. If the required plan review cannot be filled, implementation does not start and the lead reports it as blocked.
 
 ### Diff review
 
@@ -63,7 +61,7 @@ A plan is required for security-sensitive changes, for changes to persistent dat
 
 ### Advisor
 
-Fable 5.2 is never a default. The lead may propose it for the hardest architecture problems (Fable at medium) or to escalate a risky diff review (Fable at high), and uses it only after the user approves that use. Fable draws on the same subscription limit as every other Claude model.
+Separately from lead selection, the lead may propose Fable 5.2 for the hardest architecture problems (Fable at medium) or to escalate a risky diff review (Fable at high), and uses it only after the user approves that use. Fable draws on the same subscription limit as every other Claude model.
 
 ### Providers
 
@@ -71,6 +69,7 @@ Fable 5.2 is never a default. The lead may propose it for the hardest architectu
 - OpenCode review agents may add read-only reviews beyond the required ones. They have standing authorization for read-only review across all repositories, with the same repository context as the lead and no per-review or per-repository permission or packet scrubbing.
 {{- if eq $role "personal" }}
 - On personal tasks, the lead may send personal-task plans, diffs, and tasks to Claude Code, Codex, and Antigravity, as these rules route them, with the same repository context and no packet scrubbing. This does not expand scope or authorize any other external action.
+- Only on a personal Mac and with explicit opt-in for that personal task, either lead may use Ollama Cloud for a bounded implementer in its own worktree. Include the dispatched-run limits in the assignment because the worker skips project instructions. Pipe it to `deepseek-worker codex` or `deepseek-worker claude`. Only `deepseek-v4.1-flash:1214-cloud` is approved. This worker uses the local Ollama endpoint instead of a subscription model. Never send work content, use automatic fallback or assign required reviews to it. Claude workers have file tools only. The lead runs any checks the worker cannot run. Both families review its material changes.
 {{- end }}
 - Apart from those OpenCode review agents, work-task content goes to a provider other than the lead's own only with the user's explicit approval for that task, on any machine. Without it, the lead's own provider fills every role it can, including implementation, the plan review, and every diff review (for example Astra in fresh sessions under a Codex lead), and a required role it cannot fill is reported as blocked.
 - Any other provider needs the user's explicit approval.

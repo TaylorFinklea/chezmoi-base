@@ -20,6 +20,8 @@ ai-scratch/**
 # Pi is retired on personal Macs; work still uses it. Base composes under both
 # profiles, so branch on machine_role (never ai_profile).
 {{- if eq (toString (index .chezmoi.config.data "machine_role")) "personal" }}
+# Personal already receives these rules in ~/AGENTS.md.
+.claude/rules/agent-routing.md
 .pi
 .pi/**
 {{- end }}

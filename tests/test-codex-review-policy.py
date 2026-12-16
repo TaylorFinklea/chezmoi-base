@@ -40,45 +40,25 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertEqual(rendered.count(END), 1)
                     self.assertIn(expected, rendered)
                     self.assertNotIn("### Work content", rendered)
-                    self.assertNotIn("Ollama", rendered)
                     self.assertNotIn("{{", rendered)
-                    for token in RETIRED:
-                        self.assertNotIn(token, rendered.lower())
-                    never, = [line for line in expected.splitlines() if line.startswith("- Never:")]
-                    for name in ("GPT-6.2 Sol", "GPT-6.2 Astra", "GPT-6.1 Terra"):
-                        self.assertIn(name, never)
-                        self.assertEqual(rendered.count(name), 1)
+                    for token in RETIRED[1:] + ("OpenCode lead", "Advisor only", "OMP"):
+                        self.assertNotIn(token, rendered)
                     for sentence in (
-                        "- The lead builds a change itself when it is one task, and builds every task it does not "
-                        "dispatch, one after another, including its builds and tests. It dispatches implementers, each "
-                        "in its own worktree, when approved work splits into tasks that can run at the same time, when a "
-                        "task needs isolation from the lead's checkout, when the other provider is the better builder as "
-                        "Models describes, or when the user asks for a worker to build it.",
-                        "- The user asks every lead to dispatch the architect, the reviewers, read-only explorers, and "
-                        "those implementers as these rules require. This is the explicit request a harness needs before "
-                        "it spawns subagents or background workers; do not wait to be asked again.",
-                        "Only a local lead dispatches workers or commits, because only it can run the other harnesses' "
-                        "CLIs; workers still edit their own worktrees.",
-                        "They are frozen until 2027-03-15: change them before then only for a failure recorded in "
-                        "chezmoi-base's `decisions.md`.",
-                        "The lead's own family builds by default, whether the lead builds the task or dispatches it: "
-                        "Opus 5.5 for Advanced and Standard and Haiku 5.5 for Light under a Claude lead; GPT-6.3 Astra "
-                        "for Advanced and Standard and Luna for Light under an OpenAI lead. A lead on any other "
-                        "model builds its own one-task changes, unless that model is Gemini or on the Never list, and "
-                        "dispatches to either provider. The lead may give a task to "
-                        "the other provider when parallelism, independent execution, task suitability, or usage "
-                        "conservation makes that beneficial, and does so when the user asks.",
-                        "There is no lane balancing and no assignment tracking.",
-                        "Gemini takes no implementation.",
+                        "Only Codex and Claude Code may lead.",
+                        "Default to GPT-6.3 Astra in Codex and Opus 5.5 in Claude Code",
+                        "Honor an explicit choice of GPT-6.2 Sol (`gpt-6.2-sol`) in Codex or Fable 5.2 in Claude Code.",
+                        "Sol never takes dispatched roles. Fable dispatch is Advisor-only.",
+                        "Build directly by default.", "Keep tightly coupled steps together.",
+                        "The user explicitly requests those subagents and background workers.",
+                        "Only local leads dispatch or commit.", "Cloud threads may research, plan and review only.",
+                        "Final recaps normally take 2–4 sentences.", "summarize verification and material gaps",
+                        "a next action only if needed", "Expand for risks, required disclosures",
+                        "frozen until 2027-03-15", "No quotas or balancing.", "Gemini takes no implementation.",
                         "A failed task returns to the lead with its evidence.",
-                        "- No tier: Fable 5.2, which is used only as the Advisor.",
                         "Report permission, authentication, and tool failures instead of switching models.",
-                        "Cloud threads (Claude Projects threads and claude.ai/code sessions) may research, plan, and "
-                        "review, but never implement or commit.",
                         "- Do not dispatch other agents, plan or split work (unless you are the architect, whose task is "
                         "the plan), create or change tickets, edit STATUS.md, create goals, or commit.",
-                        "The lead may propose it for the hardest architecture problems (Fable at medium) or to escalate "
-                        "a risky diff review (Fable at high), and uses it only after the user approves that use.",
+                        "the lead may propose Fable 5.2", "only after the user approves that use.",
                         "- Any other provider needs the user's explicit approval.",
                     ):
                         self.assertIn(sentence, expected)
@@ -126,15 +106,14 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertIn("- A Codex lead must run with `danger-full-access`, set in its own configuration, so it "
                                   "can start the other CLIs.", dispatching)
                     self.assertIn("Never put credentials in it.", dispatching)
-                    self.assertIn("- An OpenCode lead may use OpenCode's own agents for implementation, with a model and "
-                                  "effort these rules allow and the same assignment line; under an OpenCode lead, the "
-                                  "architect, the plan reviews, the diff reviews, and the Advisor always use the commands "
-                                  "above, so their safeguards and acceptance checks apply.", dispatching)
+                    for term in ("`agy acp`", "confirmed model selection", "stopReason: end_turn",
+                                 "no failed, denied, cancelled or pending operations", "an unchanged tree"):
+                        self.assertIn(term, dispatching)
                     for flag in ("-s read-only", "--safe-mode", "--permission-mode plan",
                                  "--permission-mode acceptEdits", "--allowedTools", "--sandbox", "--mode plan"):
                         self.assertNotIn(flag, rendered)
                     self.assertEqual([line for line in rendered.splitlines() if "-s workspace-write" in line], [])
-                    self.assertIn("Use the subscription sign-in only: never an API key or metered API usage", rendered)
+                    self.assertIn("use the subscription sign-in only: never an API key or metered API usage", rendered)
                     self.assertIn("An implementer leaves its change uncommitted", rendered)
                     plans = rendered.split("### Plans\n", 1)[1].split("\n### ", 1)[0]
                     for sentence in (
@@ -143,8 +122,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         "Everything else starts without one; the lead still asks before any decision that would "
                         "materially affect behavior, scope, security, data, or external state.",
                         "The architect writes it in a fresh subagent at xhigh, from the lead's own family: Opus 5.5 "
-                        "under a Claude lead (Claude Code, or OpenCode on a Claude model), GPT-6.3 Astra under an OpenAI "
-                        "lead (Codex, or OpenCode on an OpenAI model), GPT-6.3 Astra under any other lead.",
+                        "for Claude Code, GPT-6.3 Astra for Codex.",
                         "One fresh read-only session from the other family reviews it: GPT-6.3 Astra at high for an "
                         "Opus plan, Opus 5.5 at high for an Astra plan.",
                         "The lead checks each finding against source, adopts it or rejects it with a one-line reason, "
@@ -198,6 +176,13 @@ class CodexReviewPolicyTests(unittest.TestCase):
                                       "to Claude Code, Codex, and Antigravity, as these rules route them", providers)
                     else:
                         self.assertNotIn("On personal tasks,", rendered)
+                        self.assertNotRegex(rendered, "(?i)ollama|deepseek")
+                    if role == "personal":
+                        for rule in ("explicit opt-in for that personal task", "deepseek-worker codex",
+                                     "deepseek-worker claude", "Never send work content",
+                                     "Both families review its material changes."):
+                            self.assertIn(rule, providers)
+                        self.assertEqual(re.findall(r"deepseek-v[^ `]+", rendered), ["deepseek-v4.1-flash:1214-cloud"])
                     if template == CODEX:
                         self.assertIn("When Plans requires a plan, or the user asks for staged work, get a reviewed plan as "
                                       "Plans describes, present it as up to three outcome-based milestones with observable "
@@ -227,22 +212,18 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         self.assertNotRegex(rendered.lower(), r"third-party[^.\n]*review[^.\n]*optional")
                         self.assertIn("never print, log, commit, or place credentials in command arguments", rendered)
 
-    def assert_retired_models_only_on_never_line(self, label, text):
-        never = [line for line in text.splitlines() if line.startswith("- Never:")]
-        self.assertEqual(len(never), 1, label)
-        for model in ("Sol", "Terra", "Sonnet"):
-            self.assertRegex(never[0], rf"\b{model}\b", label)
-        for line in text.splitlines():
-            if re.search(r"\b(Sol|Terra|Sonnet)\b", line) and not line.startswith("- Never:"):
-                self.fail(f"{label} names Sol, Terra, or Sonnet outside the Never line: {line!r}")
-
-    def test_retired_models_only_on_never_line(self):
-        self.assert_retired_models_only_on_never_line("template", ROUTING.read_text())
-        for role in ("personal", "work"):
-            rendered = self.render(role, ROUTING)
-            self.assert_retired_models_only_on_never_line(f"rendered {role} block", rendered)
+    def test_claude_work_rules_and_lead_only_models(self):
+        claude = ROOT / "dot_claude/rules/agent-routing.md.tmpl"
+        self.assertEqual(self.render("work", claude), self.render("work", ROUTING))
+        for role in ("work", "personal"):
+            policy = self.render(role, ROUTING)
+            self.assertEqual(policy.count("gpt-6.2-sol"), 1)
+            self.assertIn("- Never: GPT-6.2 Astra, GPT-6.1 Terra at any effort, or Sonnet at max.", policy)
+            for line in policy.splitlines():
+                if not line.startswith("- Never:"):
+                    self.assertNotRegex(line, r"\b(Terra|Sonnet)\b")
         for path in AGENTS.glob("*.toml"):
-            self.assertNotRegex(path.read_text(), r"\b(Sol|Terra|Sonnet)\b", path.name)
+            self.assertNotRegex(path.read_text(), r"\b(Sol|Terra|Sonnet|Fable)\b", path.name)
 
     def test_invalid_machine_role_fails_closed(self):
         for template in (CODEX, OPENCODE):

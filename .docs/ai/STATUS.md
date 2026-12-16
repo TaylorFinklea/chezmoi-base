@@ -2,9 +2,6 @@
 As of 2026-12-15
 
 ## Agent workflow
-### [done] Codex works dispatched tasks for Claude
-- Claude leads; Codex builds in worktrees
-> In source since December 7; not applied on the work Mac
 ### [done] STATUS.md and tk standard
 - One STATUS.md per project replaces current-state and roadmap
 - tk replaces Beads for work with dependencies
@@ -25,14 +22,12 @@ As of 2026-12-15
 ### [done] Shared memory for every harness
 - One MEMORY.md per machine and one per project, read by every harness
 - Agents keep them current as a best effort; built-in memory stays on
-### [done] Roles and model routing for any lead
-- One routing section shared by Claude Code, Codex and OpenCode
-- The lead builds; the other provider only when it helps
-- One cross-family review per material diff; two for security
-- Plans only for security, data, external systems, or on request
-- Fable only as an Advisor, with your approval
-- Rules frozen until 2027-03-15
-> Live on this Mac; not applied on the work Mac
+### [done] Codex and Claude Code leadership
+- Astra and Opus default to direct work with concise recaps
+- Sol and Fable can lead by request
+- Independent reviews remain in place with Gemini available by CLI or ACP
+- Managed OMP integrations retired in both overlays
+> Source only, awaiting activation on each Mac
 
 ## Editors
 ### [done] Neovim Python setup
@@ -47,11 +42,11 @@ As of 2026-12-15
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-15 Simplified leadership rules and retired managed OMP.
 - 2026-12-15 Shared memory files that every harness reads
 - 2026-12-14 Beads archived; this Mac's Beads data, bd and dolt removed
 - 2026-12-13 Routing trimmed: the lead builds, one cross-family review
 - 2026-12-12 New plan roles, unsandboxed agents, Opus reviews diffs
-- 2026-12-11 Harness-neutral roles and routing, checked by two evals
 
 ## Not verified
 - The status board on a phone and in the light theme

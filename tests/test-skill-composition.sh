@@ -6,7 +6,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 # Keep the composition contract independent of private checkouts and retired
-# worktrees. OMP configuration has its own test-omp-composition.sh suite.
+# worktrees.
 uv run --system-certs --no-project --python '>=3.11' --with 'pyyaml>=6' python - "$repo_root" "$tmp" <<'PY'
 import importlib.util
 import json
