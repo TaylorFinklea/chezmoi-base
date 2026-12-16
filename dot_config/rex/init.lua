@@ -112,6 +112,53 @@ rex.action{
 }
 rex.bind(prefix .. ">p", "github_prs")
 
+-- One persistent Codex terminal per tab. Rediscover it after config reloads.
+local agent_label = "Codex (popup)"
+rex.action{
+  name = "toggle_codex",
+  title = "Toggle Codex",
+  run = function()
+    local view, err = rex.session.view{}
+    if not view then error(err, 0) end
+    for _, window in ipairs(view.windows) do
+      if window.window_id == view.active_window_id then
+        for _, layer in ipairs(window.layers) do
+          if layer.kind == "floating" then
+            for _, block in ipairs(layer.blocks) do
+              if block.label == agent_label then
+                local hide = block.block_id == window.focused_block_id
+                local _, state_err = rex.session.set_layer_state{
+                  layer_id = layer.layer_id,
+                  state = hide and "minimized" or "normal",
+                  focus = not hide,
+                }
+                if state_err then error(state_err, 0) end
+                return
+              end
+            end
+          end
+        end
+      end
+    end
+
+    local process = rex.block.call("com.superlogical.terminal", "process", {})
+    local cwd = process and process.foreground and process.foreground.cwd
+    if not cwd or cwd == "" then error("Cannot determine the project directory for Codex", 0) end
+    local _, open_err = rex.session.new_layer{
+      window_id = view.active_window_id,
+      bounds = { 0.03, 0.23, 0.94, 0.74 },
+      focus = true,
+      layout = rex.layout.block{
+        label = agent_label,
+        flavor = "com.superlogical.terminal.shell",
+        options = { command = { "codex" }, cwd = cwd },
+      },
+    }
+    if open_err then error(open_err, 0) end
+  end,
+}
+rex.bind(prefix .. ">a", "toggle_codex")
+
 -------------------------------------------------------------------- keys ---
 -- Reload this file from inside Rex.
 rex.bind(prefix .. ">r", "client.config.reload")

@@ -436,3 +436,10 @@ Why: work keeps moving through an outage or usage limit while a second vendor
 still builds or reviews, and one rule replaces several special cases. Revisit
 on 2027-03-15 or if a Neon-built change ships a defect the usual reviewer
 would have caught.
+
+## [2026-12-16] Atuin, the fish history picker and the Rex Codex toggle are base config
+
+The owner moved these from the personal overlay so every machine shares
+them. Base owns `~/.config/atuin/` with `auto_sync = true` on work Macs too,
+by the owner's choice; a work Mac syncs shell history only if it signs in to
+Atuin. Revisit if work history must stay off that account.

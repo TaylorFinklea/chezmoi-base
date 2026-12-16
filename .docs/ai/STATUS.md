@@ -44,11 +44,11 @@ As of 2026-12-16
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-16 Atuin settings, the fish history picker and a Rex Codex toggle are shared from base.
 - 2026-12-16 Gemini Neon stands in when Codex or Claude is unavailable; DeepSeek retired.
 - 2026-12-16 Added a cutoff for light work and a tie-break for independent assignments.
 - 2026-12-15 Simplified leadership rules and retired managed OMP.
 - 2026-12-15 Shared memory files that every harness reads
-- 2026-12-15 Beads removed from GitHub main branches; old backlogs archived
 
 ## Not verified
 - The status board on a phone and in the light theme
