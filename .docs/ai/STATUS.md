@@ -29,7 +29,7 @@ As of 2026-12-16
 - Offload mechanical work when it saves at least half the lead context
 - Independent reviews remain in place with Gemini available by CLI or ACP
 - Managed OMP integrations retired in both overlays
-> Source only, awaiting activation on each Mac
+> Routing active on this Mac, awaiting activation on the work Mac
 
 ## Editors
 ### [done] Neovim Python setup
