@@ -22,7 +22,7 @@ As of 2026-12-15
 ### [now] Retire Beads
 - Everything archived locally and restore-tested; old backlogs closed for good
 - This Mac: bd and dolt uninstalled, local Beads data removed, new agent rule live
-### [now] Shared memory for every harness
+### [done] Shared memory for every harness
 - One MEMORY.md per machine and one per project, read by every harness
 - Agents keep them current as a best effort; built-in memory stays on
 ### [done] Roles and model routing for any lead
@@ -45,16 +45,16 @@ As of 2026-12-15
 - Turn on the project's auto-add rule for hearthops issues
 - Read simmersmith's new reference notes before that branch is pushed
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
+- Decide whether to restore the stashed Codex and OMP lead change
 
 ## Recently delivered
+- 2026-12-15 Shared memory files that every harness reads
 - 2026-12-14 Beads archived; this Mac's Beads data, bd and dolt removed
 - 2026-12-13 Routing trimmed: the lead builds, one cross-family review
 - 2026-12-12 New plan roles, unsandboxed agents, Opus reviews diffs
 - 2026-12-11 Harness-neutral roles and routing, checked by two evals
-- 2026-12-11 STATUS.md boards and tk live; Beads stores backed up
 
 ## Not verified
 - The status board on a phone and in the light theme
-- Work-machine activation of the routing changes
 - Headless agy and Claude runs with the new access flags
-- Beads removal on the work Mac
+- Work Mac: routing changes, Beads removal and shared memory
