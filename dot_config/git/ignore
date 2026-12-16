@@ -1,4 +1,5 @@
 ai-scratch/
+.archify/
 # Agent task tracking and handoff stay local to each checkout
 .tickets/
 .docs/ai/handoff.md
