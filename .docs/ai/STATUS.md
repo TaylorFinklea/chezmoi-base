@@ -1,5 +1,5 @@
 # chezmoi-base status
-As of 2026-12-16
+As of 2026-12-17
 
 ## Agent workflow
 ### [done] STATUS.md and tk standard
@@ -27,9 +27,10 @@ As of 2026-12-16
 - Personal Macs can use Codex or Claude Code, with Sol or Fable by request
 - On work Macs Codex leads and Copilot CLI runs approved Claude assignments
 - Offload mechanical work when it saves at least half the lead context
-- Independent reviews remain; Gemini Neon stands in for an unavailable family in every role
+- One peer challenges large plans and checks changes against the original request
+- On personal Macs either lead can keep all builds in its own family
 - Managed OMP integrations retired in both overlays
-> Routing, including the Neon fallback, active on this Mac; awaiting the work Mac
+> Revised instructions in source only. The previous routing is still live.
 
 ## Editors
 ### [done] Neovim Python setup
@@ -44,8 +45,8 @@ As of 2026-12-16
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-17 Separated personal and work model access and added reviews against the original request.
 - 2026-12-16 Atuin settings, the fish history picker and a Rex Codex toggle are shared from base.
-- 2026-12-16 Gemini Neon stands in when Codex or Claude is unavailable; DeepSeek retired.
 - 2026-12-16 Added a cutoff for light work and a tie-break for independent assignments.
 - 2026-12-15 Simplified leadership rules and retired managed OMP.
 - 2026-12-15 Shared memory files that every harness reads
@@ -53,5 +54,5 @@ As of 2026-12-16
 ## Not verified
 - The status board on a phone and in the light theme
 - Work Copilot CLI access, model availability and effort selection
-- Headless agy and Claude runs with the new access flags, including Neon as a builder
+- Live builder preferences, provider failover and Neon as a builder
 - Work Mac: routing changes, Beads removal and shared memory

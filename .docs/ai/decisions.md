@@ -443,3 +443,13 @@ The owner moved these from the personal overlay so every machine shares
 them. Base owns `~/.config/atuin/` with `auto_sync = true` on work Macs too,
 by the owner's choice; a work Mac syncs shell history only if it signs in to
 Atuin. Revisit if work history must stay off that account.
+
+## [2026-12-17] Scale review depth and separate personal and work dispatch
+
+The owner approved a freeze exception. Work instructions incorrectly offered
+a personal-only fallback. Work Macs use Copilot for approved Claude roles.
+Personal Macs try included Antigravity Opus capacity before Claude Code and
+can reserve the other family for review. The existing peer challenges scope
+on large plans and checks delivery against the original request. Small fixes
+keep a focused review. Revisit on 2027-03-15 or if routing goes outside the
+chosen provider limits or reviews miss a requested outcome.

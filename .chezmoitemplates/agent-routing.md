@@ -32,11 +32,21 @@ Use Advanced for security, open-ended design, subtle invariants or a task that f
 
 Actively look for Light work to offload to Luna or Haiku where Providers allow. Batch related items. For optional Light dispatch, estimate the lead context to brief, read back, integrate and verify. Delegate when doing it directly would use at least twice that context (2:1). If unsure, do it directly. Ask for concise evidence and skip duplicate investigation. Explicit requests and required roles take precedence.
 
+{{ if eq $role "personal" -}}
+Before delegating, read the single value in `~/.config/agent-routing/builders` as data. Change this unmanaged setting only on user request. Missing means `balanced`. If unreadable or invalid, report it and use `lead-only`.
+- `lead-only`: only the lead's family may build or take optional tasks, including Light work. No cross-family builder fallback. Codex leads use OpenAI, Claude Code leads use Anthropic. Required planning and independent reviews stay unchanged.
+- In `balanced` mode, follow this rule. {{ end -}}
 Subject to Providers, choose eligible implementers by tier, task fit and available usage. Split equally suitable independent assignments in each batch evenly between OpenAI and Anthropic. Give a single tie or odd extra to the family opposite the lead. Never split work just to balance. Exclude reviews and keep no historical counters.
 
-Sol never takes dispatched roles. Fable dispatch is Advisor-only. A failed task returns to the lead with its evidence. Report permission, authentication, and tool failures instead of switching models.
+Sol never takes dispatched roles. Fable dispatch is Advisor-only. A failed task returns to the lead with its evidence. Report permission, authentication, and tool failures instead of switching models. Use included quota only. Never spend overage credits or lower effort.
 
-Fallback: when the other family is unavailable, because it is out of usage or still failing after one retry during an outage, Gemini 4 Neon (`gemini-4-neon-high`) takes its place in every role and counts as that family under every rule. The lead tells the user when Neon stood in.
+{{ if eq $role "personal" -}}
+For either lead, dispatch Opus 5.5 at medium or high through Antigravity first, including builders, plan reviews (high) and implementation reviews (medium). Use `claude-opus-5-5-medium` for medium and `claude-opus-5-5-high` for high. Count both as Anthropic. If that route is unavailable, use Claude Code at the same effort. Use Claude Code directly for xhigh Opus, Haiku and approved Fable. The active lead stays put.
+
+Unavailable means out of included usage or still failing after one retry during an outage. Only when the other family's eligible routes are unavailable may Gemini 4 Neon (`gemini-4-neon-high`) stand in for that family in an allowed role. Count it as that family for assignments and reviews. The lead tells the user when Neon stood in.
+{{- else -}}
+Before dispatching to Copilot, confirm included capacity or that paid overages are disabled. Stop the dispatch if neither is verified. If Copilot lacks task approval, use the lead's family as Providers directs. If an approved Copilot route fails, report it and block any unfilled required role.
+{{- end }}
 
 ### Dispatching
 
@@ -48,10 +58,10 @@ Dispatched agents get the same access as a native Claude Code subagent, with no 
 {{- if eq $role "work" }}
 - Claude via GitHub Copilot CLI only. Before sharing content, confirm task approval for this route, organization access, model and effort. Run `copilot --model=<id> --effort=<effort>` in a fresh session from the repo root or the implementer’s own worktree. Pipe the assignment and any plan or diff on standard input. Use `claude-opus-5.5` or `claude-haiku-5.5` by tier. For an approved Advisor verify the exact Fable 5.2 ID first. Include the dispatched-run limits. Use the approved GitHub account. Read-only roles change no files and use `--deny-tool=write`. Authorize edits only for implementers with `--allow-tool='write(<assigned-path>)'` per approved path. Limit shell approvals to named checks. Never pass a diff in arguments. Verify the effective model and effort. Block on missing access, denied actions or unverifiable selection. Never use auto selection or fall back to Claude Code. Count Claude as Anthropic for assignment and review independence.
 {{- else }}
-- Claude, from a Claude Code lead: a native subagent with the role's model and effort. From Codex: run `claude -p "<assignment>" --model <opus|haiku|fable> --effort <effort> --permission-mode auto` from the worktree. For a read-only role, add `--no-session-persistence` and put the request and the diff or plan on standard input. For Anthropic models use the subscription sign-in only: never an API key or metered API usage, and never the diff in command arguments.
+- For assignments routed to Claude Code, a Claude Code lead uses a native subagent with the role's model and effort. From Codex: run `claude -p "<assignment>" --model <opus|haiku|fable> --effort <effort> --permission-mode auto` from the worktree. For a read-only role, add `--no-session-persistence` and put the request and the diff or plan on standard input. For Claude Code use the subscription sign-in only: never an API key or metered API usage, and never the diff in command arguments.
+- Antigravity on personal Macs only: verify the exact model and effort against `agy models`, reject any mismatch, and write the assignment and any plan or diff to a packet file in a dedicated directory and run, from the repository root or the implementer's own worktree, `agy --print "<request naming the packet path>" --model <exact-id> --settings '{"useG1Credits":false}' --add-dir <packet directory> --output-format json --print-timeout 30m --mode auto`. agy ignores standard input. A read-only role may run read-only commands such as tests and makes no edits. It counts only on a successful exit, JSON `status` `SUCCESS`, empty or absent `denied_actions`, and a nonempty `response` that addresses the packet. Never use `--dangerously-skip-permissions`.
+- Either lead may instead use `agy acp` through an ACP client with the same model, packet, permissions and scope, with credit use verified off. Require confirmed model selection, a successful `session/prompt` result with `stopReason: end_turn`, a substantive answer to the packet, no failed, denied, cancelled or pending operations, and, for a read-only role, an unchanged tree. If the client cannot verify these, use the CLI. Neither transport changes review eligibility.
 {{- end }}
-- Gemini, from any lead, every role: write the assignment and any plan or diff to a packet file in a dedicated directory and run, from the repository root or the implementer's own worktree, `agy --print "<request naming the packet path>" --model gemini-4-neon-high --add-dir <packet directory> --output-format json --print-timeout 30m --mode auto`. agy ignores standard input. A read-only role may run read-only commands such as tests and makes no edits. It counts only on a successful exit, JSON `status` `SUCCESS`, empty or absent `denied_actions`, and a nonempty `response` that addresses the packet. Never use `--dangerously-skip-permissions`.
-- Either lead may instead use `agy acp` through an ACP client with the same model, packet, permissions and scope. Require confirmed model selection, a successful `session/prompt` result with `stopReason: end_turn`, a substantive answer to the packet, no failed, denied, cancelled or pending operations, and, for a read-only role, an unchanged tree. If the client cannot verify these, use the CLI. Neither transport changes review eligibility.
 - A Codex lead must run with `danger-full-access`, set in its own configuration, so it can start the other CLIs.
 
 ### A dispatched run
@@ -70,20 +80,24 @@ The model lists above govern the models a lead dispatches to; they do not restri
 
 A plan is required for security-sensitive changes, for changes to persistent data or external systems, and when the user asks for a plan or for staged work. Everything else starts without one; the lead still asks before any decision that would materially affect behavior, scope, security, data, or external state. The architect writes it in a fresh subagent at xhigh, from the lead's own family: {{ if eq $role "personal" }}Opus 5.5 for Claude Code, {{ end }}GPT-6.3 Astra for Codex. One fresh read-only session from the other family reviews it: GPT-6.3 Astra at high for an Opus plan, Opus 5.5 at high for an Astra plan. The lead checks each finding against source, adopts it or rejects it with a one-line reason, revises the plan, and asks the user to approve it. If the required plan review cannot be filled, implementation does not start and the lead reports it as blocked.
 
+For roadmaps and large planned features, even in one milestone, give that same reviewer the original ask and corrections. Have the reviewer inspect the repository independently and challenge speculative scope, missing requirements, edge cases and assumptions. Identify the simplest sufficient approach and what can wait. Routine changes need no extra plan or review round.
+
 ### Diff review
 
 - A material change alters executable behavior, agent instructions, security controls, or data semantics. Documentation, STATUS.md, comments, and formatting are not material; a mechanical migration is not material when an automated test suite covering it passes.
-- Each material change's final diff gets one review before its first commit, in a fresh read-only session with no implementation role, from the family that did not build it: GPT-6.3 Astra at high for Claude-built work, Opus 5.5 at medium for Codex-built work. A security-sensitive change gets both, and so does a change both families built or one built by any other model; work Neon built as a stand-in counts as that family's. Independence means a fresh session, so the model that implemented may review in a new one. Re-review material changes introduced by repairs or integration before committing.
+- Each material change's final diff gets one review before its first commit, in a fresh read-only session with no implementation role, from the family that did not build it: GPT-6.3 Astra at high for Claude-built work, Opus 5.5 at medium for Codex-built work. A security-sensitive change gets both, and so does a change both families built or one built by any other model. Independence means a fresh session, so the model that implemented may review in a new one. Re-review material changes introduced by repairs or integration before committing.
+- Give every reviewer the user's original request and corrections, the diff and check results. Inspect affected code in the actual repository. Flag unmet needs, unwanted behavior and unnecessary complexity even if tests pass. Keep small reviews focused. A review missing the ask or affected source is incomplete.
+- For larger planned or multi-phase work, also compare the cumulative changes and surrounding behavior with the full requirements, exclusions and approved plan. Follow relevant callers and tests. Challenge the plan if it conflicts with the user's intent. Report missing context or evidence instead of assuming success.
 - If a required review cannot be filled, the change stays uncommitted and is reported as blocked. The lead tells the user whenever a change was committed without a cross-family review.
 - Ask reviewers for findings only. The lead verifies each finding against source and adopts it or rejects it with a one-line reason, and reports both to the user. Run one round; re-review only after material fixes.
 
 ### Advisor
 
-Separately from lead selection, the lead may propose Fable 5.2 for the hardest architecture problems (Fable at medium) or to escalate a risky diff review (Fable at high), and uses it only after the user approves that use.{{ if eq $role "personal" }} Fable draws on the same subscription limit as every other Claude model.{{ end }}
+Separately from lead selection, the lead may propose Fable 5.2 for the hardest architecture problems (Fable at medium) or to escalate a risky diff review (Fable at high), and uses it only after the user approves that use.{{ if eq $role "personal" }} Fable uses the Claude Code subscription.{{ end }}
 
 ### Providers
 
-- These provider rules override every default and fallback above, the Gemini fallback included.
+- These provider rules override every default and fallback above.
 - OpenCode review agents may add read-only reviews beyond the required ones. They have standing authorization for read-only review across all repositories, with the same repository context as the lead and no per-review or per-repository permission or packet scrubbing.
 {{- if eq $role "personal" }}
 - On personal tasks, the lead may send personal-task plans, diffs, and tasks to Claude Code, Codex, and Antigravity, as these rules route them, with the same repository context and no packet scrubbing. This does not expand scope or authorize any other external action.
