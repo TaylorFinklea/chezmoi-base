@@ -30,7 +30,7 @@ As of 2026-12-17
 - One peer challenges large plans and checks changes against the original request
 - On personal Macs either lead can keep all builds in its own family
 - Managed OMP integrations retired in both overlays
-> Revised instructions in source only. The previous routing is still live.
+> Updated routing and reviewer instructions verified on this personal Mac. Work Mac activation is pending.
 
 ## Editors
 ### [done] Neovim Python setup
