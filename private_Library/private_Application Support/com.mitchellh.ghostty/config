@@ -1,6 +1,26 @@
-theme = tokyonight
-# Darker background than stock Tokyo Night (#1a1b26) — TN's own sidebar shade.
-background = #16161e
+# Neon Arcade Blue
+background = #0D0D15
+foreground = #D8DCF0
+cursor-color = #2FD6E0
+cursor-text = #0D0D15
+selection-background = #2C2C4A
+selection-foreground = #F0F2FF
+palette = 0=#1A1A28
+palette = 1=#FF5370
+palette = 2=#3DDC97
+palette = 3=#FFD166
+palette = 4=#4F9CFF
+palette = 5=#C774FF
+palette = 6=#2FD6E0
+palette = 7=#B8BCD8
+palette = 8=#5C5E78
+palette = 9=#FF7A92
+palette = 10=#6CEEB4
+palette = 11=#FFE08A
+palette = 12=#7CB6FF
+palette = 13=#DA9BFF
+palette = 14=#63E6EE
+palette = 15=#F0F2FF
 font-family = "FiraCode Nerd Font"
 macos-option-as-alt = true
 

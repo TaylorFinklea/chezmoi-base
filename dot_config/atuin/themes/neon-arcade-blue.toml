@@ -1,0 +1,13 @@
+[theme]
+name = "neon-arcade-blue"
+parent = ""
+
+[colors]
+Base       = "#D8DCF0"
+Title      = "#2FD6E0"
+Important  = "#C774FF"
+Guidance   = "#3DDC97"
+Annotation = "#B8BCD8"
+AlertInfo  = "#7CB6FF"
+AlertWarn  = "#FFD166"
+AlertError = "#FF5370"

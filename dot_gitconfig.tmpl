@@ -9,10 +9,17 @@
 	navigate = true
 	side-by-side = true
 	line-numbers = true
-	syntax-theme = Monokai Extended
+	# Use the terminal palette for syntax and Neon Arcade colors for diffs.
+	syntax-theme = ansi
+	minus-style = "syntax #341A29"
+	minus-emph-style = "syntax #572036"
+	plus-style = "syntax #102C28"
+	plus-emph-style = "syntax #164535"
+	line-numbers-minus-style = "#FF5370"
+	line-numbers-plus-style = "#3DDC97"
 	hyperlinks = true
-	file-style = bold yellow
-	hunk-header-decoration-style = blue box
+	file-style = "bold #2FD6E0"
+	hunk-header-decoration-style = "#C774FF box"
 [merge]
 	conflictstyle = zdiff3
 [diff]

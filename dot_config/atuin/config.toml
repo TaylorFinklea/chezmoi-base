@@ -16,7 +16,7 @@ search_mode = "daemon-fuzzy"
 
 # Theme
 [theme]
-name = "ayu"
+name = "neon-arcade-blue"
 
 [ai]
 enabled = false

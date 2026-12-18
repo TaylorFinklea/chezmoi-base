@@ -1,0 +1,114 @@
+{
+  "name": "Neon Arcade Blue",
+  "author": "Neon Arcade",
+  "themes": [
+    {
+      "name": "Neon Arcade Blue",
+      "appearance": "dark",
+      "style": {
+        "background": "#0D0D15",
+        "editor.background": "#0D0D15",
+        "editor.gutter.background": "#0D0D15",
+        "terminal.background": "#0D0D15",
+        "tab.active_background": "#0D0D15",
+        "surface.background": "#1A1A28",
+        "elevated_surface.background": "#1A1A28",
+        "panel.background": "#1A1A28",
+        "status_bar.background": "#1A1A28",
+        "title_bar.background": "#1A1A28",
+        "tab_bar.background": "#1A1A28",
+        "tab.inactive_background": "#1A1A28",
+        "editor.active_line.background": "#1A1A28",
+        "border": "#2C2C4A",
+        "element.hover": "#2C2C4A",
+        "element.selected": "#2C2C4A",
+        "ghost_element.selected": "#2C2C4A",
+        "editor.wrap_guide": "#2C2C4A",
+        "text": "#D8DCF0",
+        "editor.foreground": "#D8DCF0",
+        "terminal.foreground": "#D8DCF0",
+        "text.muted": "#B8BCD8",
+        "editor.line_number": "#B8BCD8",
+        "text.accent": "#2FD6E0",
+        "icon.accent": "#2FD6E0",
+        "border.focused": "#2FD6E0",
+        "editor.active_line_number": "#2FD6E0",
+        "link_text.hover": "#2FD6E0",
+        "error": "#FF5370",
+        "deleted": "#FF5370",
+        "success": "#3DDC97",
+        "created": "#3DDC97",
+        "warning": "#FFD166",
+        "info": "#4F9CFF",
+        "modified": "#4F9CFF",
+        "players": [
+          {
+            "cursor": "#2FD6E0",
+            "background": "#2FD6E0",
+            "selection": "#4F9CFF44"
+          }
+        ],
+        "terminal.ansi.black": "#1A1A28",
+        "terminal.ansi.bright_black": "#5C5E78",
+        "terminal.ansi.red": "#FF5370",
+        "terminal.ansi.bright_red": "#FF7A92",
+        "terminal.ansi.green": "#3DDC97",
+        "terminal.ansi.bright_green": "#6CEEB4",
+        "terminal.ansi.yellow": "#FFD166",
+        "terminal.ansi.bright_yellow": "#FFE08A",
+        "terminal.ansi.blue": "#4F9CFF",
+        "terminal.ansi.bright_blue": "#7CB6FF",
+        "terminal.ansi.magenta": "#C774FF",
+        "terminal.ansi.bright_magenta": "#DA9BFF",
+        "terminal.ansi.cyan": "#2FD6E0",
+        "terminal.ansi.bright_cyan": "#63E6EE",
+        "terminal.ansi.white": "#B8BCD8",
+        "terminal.ansi.bright_white": "#F0F2FF",
+        "syntax": {
+          "comment": {
+            "color": "#9397B5"
+          },
+          "comment.doc": {
+            "color": "#9397B5"
+          },
+          "keyword": {
+            "color": "#C774FF"
+          },
+          "operator": {
+            "color": "#C774FF"
+          },
+          "function": {
+            "color": "#4F9CFF"
+          },
+          "type": {
+            "color": "#2FD6E0"
+          },
+          "constructor": {
+            "color": "#2FD6E0"
+          },
+          "string": {
+            "color": "#3DDC97"
+          },
+          "number": {
+            "color": "#FFD166"
+          },
+          "boolean": {
+            "color": "#FFD166"
+          },
+          "constant": {
+            "color": "#FFD166"
+          },
+          "tag": {
+            "color": "#FF7A92"
+          },
+          "variable": {
+            "color": "#D8DCF0"
+          },
+          "property": {
+            "color": "#7CB6FF"
+          }
+        }
+      }
+    }
+  ]
+}

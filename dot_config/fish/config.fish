@@ -212,7 +212,7 @@ if status is-interactive
             return
         end
 
-        set_color --bold 59c2ff
+        set_color --bold 2FD6E0
         printf '  HISTORY\n'
         set_color normal
 
@@ -225,14 +225,14 @@ if status is-interactive
             set display (string shorten --max $width -- "$display")
 
             if test "$index" -eq "$__history_picker_selected_index"
-                set_color --background 263442
-                set_color 95e6cb
+                set_color --background 2C2C4A
+                set_color 63E6EE
                 printf '  › '
-                set_color bfbdb6
+                set_color D8DCF0
                 printf '%s' "$display"
                 set_color normal
             else
-                set_color 8793a1
+                set_color B8BCD8
                 printf '    %s' "$display"
                 set_color normal
             end
