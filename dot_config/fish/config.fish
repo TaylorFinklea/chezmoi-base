@@ -177,6 +177,8 @@ if status is-interactive
 
     function __history_picker_clear
         set -e -g __history_picker_active
+        set -e -g __history_picker_first
+        set -e -g __history_picker_exhausted
         set -e -g __history_picker_items
         set -e -g __history_picker_selected
         set -e -g __history_picker_selected_index
@@ -213,12 +215,24 @@ if status is-interactive
         end
 
         set_color --bold 2FD6E0
-        printf '  HISTORY\n'
+        printf '  HISTORY'
+        if functions -q _atuin_search; and test "$COLUMNS" -ge 26
+            set_color normal
+            set_color B8BCD8
+            printf '   Ctrl+R → Atuin'
+        end
+        printf '\n'
         set_color normal
 
         # History search returns newest first. Draw oldest first so the
         # newest candidate sits nearest the editor.
-        for index in (seq $count -1 1)
+        set -l rows (math "max(1, min(15, $LINES - 5))")
+        set -l selected $__history_picker_selected_index
+        # Keep the window still until the selection crosses either edge.
+        set -l first (math "min($__history_picker_first, $selected, $count - $rows + 1)")
+        set -g __history_picker_first (math "max(1, $first, $selected - $rows + 1)")
+        set -l last (math "min($count, $__history_picker_first + $rows - 1)")
+        for index in (seq $last -1 $__history_picker_first)
             set -l entry "$__history_picker_items[$index]"
             set -l display (string escape --style=script -- "$entry")
             set -l width (math "max(12, $COLUMNS - 12)")
@@ -257,12 +271,27 @@ if status is-interactive
         commandline -f force-repaint
     end
 
+    # Grow the result set only when scrolling past the loaded matches.
+    function __history_picker_load --argument-names prefix limit
+        set -l args
+        if test -n "$prefix"
+            set args --prefix -- "$prefix"
+        end
+        set -g __history_picker_items (builtin history search --null --max $limit $args | string split0)
+        if test (count $__history_picker_items) -lt $limit
+            set -g __history_picker_exhausted 1
+        end
+    end
+
     function __history_picker_up
         if __history_picker_drop_stale
             commandline -f force-repaint
         end
         if set -q __history_picker_active
             set -l next (math $__history_picker_selected_index + 1)
+            if test "$next" -gt (count $__history_picker_items); and not set -q __history_picker_exhausted
+                __history_picker_load "$__history_picker_original" (math "2 * ($next - 1)")
+            end
             if test "$next" -le (count $__history_picker_items)
                 __history_picker_choose $next
             end
@@ -280,22 +309,13 @@ if status is-interactive
             return
         end
 
-        set -g __history_picker_items
-        if test -n "$original"
-            builtin history search --prefix --null --max 7 -- "$original" | while read -z entry
-                set -ga __history_picker_items "$entry"
-            end
-        else
-            builtin history --null --max 7 | while read -z entry
-                set -ga __history_picker_items "$entry"
-            end
-        end
-
+        __history_picker_load "$original" 32
         if test (count $__history_picker_items) -eq 0
             up-or-search
             return
         end
 
+        set -g __history_picker_first 1
         set -g __history_picker_original "$original"
         set -g __history_picker_cursor (commandline -C)
         set -g __history_picker_active 1

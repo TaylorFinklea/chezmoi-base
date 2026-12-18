@@ -1,5 +1,5 @@
 # chezmoi-base status
-As of 2026-12-17
+As of 2026-12-18
 
 ## Agent workflow
 ### [done] STATUS.md and tk standard
@@ -45,11 +45,11 @@ As of 2026-12-17
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-18 Fish history scrolls through older matches and shows the Ctrl+R shortcut for Atuin.
 - 2026-12-17 Separated personal and work model access and added reviews against the original request.
 - 2026-12-16 Atuin settings, the fish history picker and a Rex Codex toggle are shared from base.
 - 2026-12-16 Added a cutoff for light work and a tie-break for independent assignments.
 - 2026-12-15 Simplified leadership rules and retired managed OMP.
-- 2026-12-15 Shared memory files that every harness reads
 
 ## Not verified
 - The status board on a phone and in the light theme
