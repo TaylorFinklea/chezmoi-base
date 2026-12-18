@@ -31,21 +31,22 @@ $character\
 
 add_newline = true
 
-palette = 'tokyo-night'
+palette = 'neon-arcade-blue'
 
-[palettes.tokyo-night]
-color_fg0 = '#C8C5FF'
-color_fg1 = '#EEEEEE'
-color_bg1 = '#1F2335'
-color_bg3 = '#291454'
-color_blue = '#0068B7'
-color_indigo = '#4600BF'
-color_aqua = '#18cae6'
-color_green = '#4fd6be'
-color_orange = '#FF7600'
-color_purple = '#9d68e0'
-color_red = '#cc241d'
-color_yellow = '#FFFD16'
+[palettes.neon-arcade-blue]
+color_fg0 = '#D8DCF0'
+color_fg1 = '#F0F2FF'
+color_bg1 = '#0D0D15'
+color_bg2 = '#1A1A28'
+color_bg3 = '#2C2C4A'
+color_blue = '#4F9CFF'
+color_indigo = '#2C2C4A'
+color_aqua = '#2FD6E0'
+color_green = '#3DDC97'
+color_orange = '#FFD166'
+color_purple = '#C774FF'
+color_red = '#FF5370'
+color_yellow = '#FFD166'
 
 [directory]
 style = 'fg:color_bg3 bg:color_aqua'
@@ -131,13 +132,13 @@ format = '[[ $symbol( $version) ](fg:color_bg1 bg:color_blue)]($style)'
 
 [docker_context]
 symbol = ''
-style = 'bg:color_bg3'
-format = '[[ $symbol( $context) ](fg:#83a598 bg:color_bg3)]($style)'
+style = 'bg:color_bg2'
+format = '[[ $symbol( $context) ](fg:color_fg0 bg:color_bg2)]($style)'
 
 [conda]
 symbol = ' '
-style = 'bg:color_bg3'
-format = '[[ $symbol( $environment) ](fg:#83a598 bg:color_bg3)]($style)'
+style = 'bg:color_bg2'
+format = '[[ $symbol( $environment) ](fg:color_fg0 bg:color_bg2)]($style)'
 
 # Additional symbols
 [aws]

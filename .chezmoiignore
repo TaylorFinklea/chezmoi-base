@@ -1,6 +1,9 @@
 README.md
 AGENTS.md
 docs/
+# Desktop theme imports are copied manually.
+themes/
+themes/**
 scripts/
 tests/
 .git/
