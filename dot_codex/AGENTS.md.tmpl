@@ -146,3 +146,5 @@ In `~/Conductor`, or when the user asks for Conductor mode, use the `conductor` 
 Lead with the outcome. Keep updates concise, plain, and evidence-based. Explain what changed, what was checked, blockers, and the user's next action.
 
 When a question for the user has a small set of likely answers, ask it with the `request_user_input` tool so they can pick instead of typing. Keep prose questions for open-ended answers or where the tool is unavailable, such as `codex exec`.
+
+When you need the user's answer or approval, pause dependent work until they reply, even across turns. Keep the question pending without a deadline. Never treat silence as consent or choose a default answer for them. If the prompt expires, closes unanswered, or cannot stay open, repeat the question in your final reply and wait.
