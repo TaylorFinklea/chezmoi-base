@@ -1,5 +1,5 @@
 # chezmoi-base status
-As of 2026-12-18
+As of 2026-12-19
 
 ## Agent workflow
 ### [done] STATUS.md and tk standard
@@ -45,11 +45,11 @@ As of 2026-12-18
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-19 Rex maps Cmd+H/L to Alt+H/L to match Ghostty.
 - 2026-12-18 Neovim maps Cmd+H/L to adjacent open files in Normal mode.
 - 2026-12-18 Nushell shares the Starship prompt with Fish and Zsh.
 - 2026-12-18 Fish history scrolls through older matches and shows the Ctrl+R shortcut for Atuin.
 - 2026-12-17 Separated personal and work model access and added reviews against the original request.
-- 2026-12-16 Atuin settings, the fish history picker and a Rex Codex toggle are shared from base.
 
 ## Not verified
 - The status board on a phone and in the light theme

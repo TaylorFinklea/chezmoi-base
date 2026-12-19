@@ -160,6 +160,10 @@ rex.action{
 rex.bind(prefix .. ">a", "toggle_codex")
 
 -------------------------------------------------------------------- keys ---
+-- Match Ghostty's Cmd+H/L forwarding for Neovim and other terminal apps.
+rex.bind("cmd+h", "pane.send_key", { key = "alt+h" })
+rex.bind("cmd+l", "pane.send_key", { key = "alt+l" })
+
 -- Reload this file from inside Rex.
 rex.bind(prefix .. ">r", "client.config.reload")
 -- Send one literal ctrl+a to the focused terminal.
