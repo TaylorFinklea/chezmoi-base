@@ -1,0 +1,4 @@
+# Use the installed Starship version's Nushell integration.
+{{ if lookPath "starship" -}}
+{{ output "starship" "init" "nu" -}}
+{{ end -}}
