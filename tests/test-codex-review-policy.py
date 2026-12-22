@@ -72,7 +72,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     self.assertNotIn("| Plan reviewer |", rendered)
                     self.assertNotIn("| Plan reviewers |", rendered)
                     self.assertNotIn("The family that is not leading", rendered)
-                    self.assertIn("- Advanced: Opus 5.5 or GPT-6.3 Astra (`gpt-6.3-astra`) at high.", rendered)
+                    self.assertIn("- Advanced: Opus 5.6 or GPT-6.3 Astra (`gpt-6.3-astra`) at high.", rendered)
                     self.assertIn("Writing new code, tests, or prose is never Light, however clear the specification.",
                                   rendered)
                     self.assertNotIn("one of the two plan reviewers", rendered)
@@ -120,9 +120,9 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         "Everything else starts without one; the lead still asks before any decision that would "
                         "materially affect behavior, scope, security, data, or external state.",
                         "The architect writes it in a fresh subagent at xhigh, from the lead's own family: "
-                        + ("Opus 5.5 for Claude Code, " if role == "personal" else "") + "GPT-6.3 Astra for Codex.",
+                        + ("Opus 5.6 for Claude Code, " if role == "personal" else "") + "GPT-6.3 Astra for Codex.",
                         "One fresh read-only session from the other family reviews it: GPT-6.3 Astra at high for an "
-                        "Opus plan, Opus 5.5 at high for an Astra plan.",
+                        "Opus plan, Opus 5.6 at high for an Astra plan.",
                         "The lead checks each finding against source, adopts it or rejects it with a one-line reason, "
                         "revises the plan, and asks the user to approve it.",
                         "For roadmaps and large planned features, even in one milestone",
@@ -141,7 +141,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                     for sentence in (
                         "Each material change's final diff gets one review before its first commit, in a fresh read-only "
                         "session with no implementation role, from the family that did not build it: GPT-6.3 Astra at "
-                        "high for Claude-built work, Opus 5.5 at medium for Codex-built work.",
+                        "high for Claude-built work, Opus 5.6 at medium for Codex-built work.",
                         "A security-sensitive change gets both, and so does a change both families built or one built "
                         "by any other model.",
                         "original request and corrections, the diff and check results",
@@ -229,9 +229,9 @@ class CodexReviewPolicyTests(unittest.TestCase):
             "No cross-family builder fallback.", "Codex leads use OpenAI, Claude Code leads use Anthropic",
             "Required planning and independent reviews stay unchanged.",
             "In `balanced` mode, follow this rule. Subject to Providers",
-            "For either lead, dispatch Opus 5.5 at medium or high through Antigravity first",
+            "For either lead, dispatch Opus 5.6 at medium or high through Antigravity first",
             "including builders, plan reviews (high) and implementation reviews (medium)",
-            "`claude-opus-5-5-medium` for medium and `claude-opus-5-5-high` for high",
+            "`claude-opus-5-6-medium` for medium and `claude-opus-5-6-high` for high",
             "Count both as Anthropic.", "If that route is unavailable, use Claude Code at the same effort.",
             "Use Claude Code directly for xhigh Opus", "out of included usage or still failing after one retry",
             "Only when the other family's eligible routes are unavailable may Gemini 4 Neon (`gemini-4-neon-high`)",
@@ -245,7 +245,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
         work = self.render("work", ROUTING)
         for rule in (
             "Only Codex and Claude Code may lead.",
-            "Default to GPT-6.3 Astra in Codex and Opus 5.5 in Claude Code",
+            "Default to GPT-6.3 Astra in Codex and Opus 5.6 in Claude Code",
             "Honor an explicit choice of GPT-6.2 Sol (`gpt-6.2-sol`) in Codex or Fable 5.2 in Claude Code.",
             '`claude -p "<assignment>" --model <opus|haiku|fable> --effort <effort> --permission-mode auto`',
             "For a read-only role, add `--no-session-persistence` and put the request and the diff or plan on standard input.",
@@ -260,7 +260,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
             "If an approved Copilot route fails, report it and block any unfilled required role.",
             "Only Codex may lead on work Macs.", "GitHub Copilot CLI runs dispatched Claude roles only.",
             "Before sharing content, confirm task approval for this route, organization access, model and effort.",
-            "copilot --model=<id> --effort=<effort>", "claude-opus-5.5", "claude-haiku-5.5",
+            "copilot --model=<id> --effort=<effort>", "claude-opus-5.6", "claude-haiku-5.5",
             "Pipe the assignment and any plan or diff on standard input.",
             "the implementer’s own worktree", "per approved path.",
             "Limit shell approvals to named checks.", "Never pass a diff in arguments.",

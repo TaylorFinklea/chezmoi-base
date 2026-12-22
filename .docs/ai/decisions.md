@@ -329,8 +329,11 @@ shows Neon adds nothing beside the other cross-family reviewer.
 
 ## [2026-12-12] Opus at medium replaces Sonnet as the second diff reviewer
 
+> The Opus and Sonnet version labels below reflect the December 22 upgrade.
+> The original decision concerned the previous release.
+
 **Decision**: Every material diff is reviewed by GPT-6.3 Astra at high and
-Claude Opus 5.5 at medium. Sonnet 5.5 has no role and stays only on the Never
+Claude Opus 5.6 at medium. Sonnet 5.6 has no role and stays only on the Never
 line (at max). Plan reviewers are unchanged.
 
 **Why**: In the blind review eval, Opus caught what Sonnet caught, and Opus at
