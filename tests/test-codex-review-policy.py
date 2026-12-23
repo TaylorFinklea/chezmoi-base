@@ -85,8 +85,13 @@ class CodexReviewPolicyTests(unittest.TestCase):
                         self.assertNotIn(stale, rendered)
                     self.assertIn("After any read-only role, the lead confirms that the working tree is unchanged.", rendered)
                     dispatching = rendered.split("### Dispatching\n", 1)[1].split("\n### ", 1)[0]
-                    self.assertIn('`codex exec -m gpt-6.3-astra -c model_reasoning_effort=<effort> -s danger-full-access '
+                    effort = "--effort <effort>" if role == "personal" else "-c model_reasoning_effort=<effort>"
+                    self.assertIn(f'`codex exec -m gpt-6.3-astra {effort} -s danger-full-access '
                                   '-C <worktree> "<assignment>" < /dev/null`', dispatching)
+                    fallback = ("If `codex exec --help` does not list `--effort`, use "
+                                "`-c model_reasoning_effort=<effort>` in its place, never both.")
+                    self.assertEqual(dispatching.count(fallback), 1 if role == "personal" else 0)
+                    self.assertEqual(rendered.count("model_reasoning_effort"), 1)
                     self.assertIn("A read-only role pipes the brief, plan, or diff on standard input instead, and changes no files.",
                                   dispatching)
                     self.assertIn("- A Codex lead must run with `danger-full-access`, set in its own configuration, so it "

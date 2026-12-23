@@ -465,3 +465,15 @@ capacity unused. With `opposite-only`, only the other family implements, even
 for fixes. Stop if it cannot build. The independent `anthropic` preference
 can put Claude Code first. Defaults and work routing stay unchanged.
 Revisit on 2027-03-15 or if either preference is bypassed.
+
+## [2026-12-23] Personal Codex dispatch uses `--effort`
+
+The owner approved a freeze exception limited to two items. Personal
+`codex exec` instructions pass `--effort` instead of the config override,
+which remains only as the fallback for a CLI without the flag. Work
+rendering and native agent TOML stay unchanged. The second item, one
+isolated `workspace-write` pilot run, passed on a single offline
+regression-test task, and a write outside the workspace was denied.
+Network-dependent work remains unproven, and there is no standing
+authorization to repeat the pilot. The default stays `danger-full-access`.
+Revisit on 2027-03-15 or if a dispatch runs at the wrong effort.
