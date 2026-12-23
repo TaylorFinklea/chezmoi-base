@@ -45,14 +45,14 @@ As of 2026-12-23
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
-- 2026-12-23 A sandboxed Codex worker passed an offline test task and could not write to a file outside its allowed directories.
+- 2026-12-23 A sandboxed worker passed with cached dependencies. Its normal test hit a cache block and a fresh fetch failed.
 - 2026-12-22 Either personal lead can assign all implementation to the other family and prefer Claude Code for Opus.
 - 2026-12-19 Rex maps Cmd+H/L to Alt+H/L to match Ghostty.
 - 2026-12-18 Neovim maps Cmd+H/L to adjacent open files in Normal mode.
 - 2026-12-18 Nushell shares the Starship prompt with Fish and Zsh.
 
 ## Not verified
-- Sandboxed workers on builds that need network access
+- A sandboxed build that can fetch missing dependencies without broader permissions
 - The status board on a phone and in the light theme
 - Work Copilot CLI access, model availability and effort selection
 - Live builder preferences, provider failover and Neon as a builder
