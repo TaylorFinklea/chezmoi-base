@@ -93,7 +93,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
                                   "can start the other CLIs.", dispatching)
                     self.assertIn("Never put credentials in it.", dispatching)
                     if role == "work":
-                        self.assertNotRegex(rendered, r"(?i)antigravity|gemini|\bagy\b|neon|agent-routing/builders|lead-only|useG1Credits")
+                        self.assertNotRegex(rendered, r"(?i)antigravity|gemini|\bagy\b|neon|agent-routing/|lead-only|opposite-only|claude-first|useG1Credits")
                     else:
                         agy, = [line for line in dispatching.splitlines() if line.startswith("- Antigravity on")]
                         self.assertIn("verify the exact model and effort against `agy models`", agy)
@@ -223,16 +223,23 @@ class CodexReviewPolicyTests(unittest.TestCase):
     def test_personal_builder_choice_and_capacity_order(self):
         policy = self.render("personal", ROUTING)
         for rule in (
-            "Before delegating, read the single value in `~/.config/agent-routing/builders` as data",
+            "Before building directly or delegating, read the single value in `~/.config/agent-routing/builders` as data",
             "Missing means `balanced`", "If unreadable or invalid, report it and use `lead-only`",
             "only the lead's family may build or take optional tasks, including Light work",
             "No cross-family builder fallback.", "Codex leads use OpenAI, Claude Code leads use Anthropic",
             "Required planning and independent reviews stay unchanged.",
             "In `balanced` mode, follow this rule. Subject to Providers",
-            "For either lead, dispatch Opus 5.6 at medium or high through Antigravity first",
+            "`opposite-only` overrides direct building for personal tasks",
+            "Codex leads dispatch all implementation to Anthropic.",
+            "Claude Code leads dispatch all implementation to OpenAI.",
+            "without substituting the lead or Neon", "Dispatch any integration fixes too.",
+            "Before each Opus 5.6 dispatch at medium or high", "~/.config/agent-routing/anthropic",
+            "Missing means `agy-first`", "If unreadable or invalid, report it and use `agy-first`",
+            "`agy-first` tries Antigravity then Claude Code",
+            "`claude-first` tries Claude Code then Antigravity",
             "including builders, plan reviews (high) and implementation reviews (medium)",
             "`claude-opus-5-6-medium` for medium and `claude-opus-5-6-high` for high",
-            "Count both as Anthropic.", "If that route is unavailable, use Claude Code at the same effort.",
+            "Count both as Anthropic.", "Try the second route only if the first is unavailable, at the same effort.",
             "Use Claude Code directly for xhigh Opus", "out of included usage or still failing after one retry",
             "Only when the other family's eligible routes are unavailable may Gemini 4 Neon (`gemini-4-neon-high`)",
             "Count it as that family for assignments and reviews.", "The lead tells the user when Neon stood in.",

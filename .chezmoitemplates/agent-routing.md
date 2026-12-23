@@ -33,15 +33,19 @@ Use Advanced for security, open-ended design, subtle invariants or a task that f
 Actively look for Light work to offload to Luna or Haiku where Providers allow. Batch related items. For optional Light dispatch, estimate the lead context to brief, read back, integrate and verify. Delegate when doing it directly would use at least twice that context (2:1). If unsure, do it directly. Ask for concise evidence and skip duplicate investigation. Explicit requests and required roles take precedence.
 
 {{ if eq $role "personal" -}}
-Before delegating, read the single value in `~/.config/agent-routing/builders` as data. Change this unmanaged setting only on user request. Missing means `balanced`. If unreadable or invalid, report it and use `lead-only`.
+Before building directly or delegating, read the single value in `~/.config/agent-routing/builders` as data. Change this unmanaged setting only on user request. Missing means `balanced`. If unreadable or invalid, report it and use `lead-only`.
 - `lead-only`: only the lead's family may build or take optional tasks, including Light work. No cross-family builder fallback. Codex leads use OpenAI, Claude Code leads use Anthropic. Required planning and independent reviews stay unchanged.
+- `opposite-only` overrides direct building for personal tasks. Codex leads dispatch all implementation to Anthropic. Claude Code leads dispatch all implementation to OpenAI. Include tests, fixes and Light edits. The lead keeps orchestration, integration, verification and commits. Dispatch any integration fixes too. Optional read-only tasks still follow the usual tier and provider rules. If the opposite family cannot build, report the blocker without substituting the lead or Neon. Required planning and independent reviews stay unchanged.
 - In `balanced` mode, follow this rule. {{ end -}}
 Subject to Providers, choose eligible implementers by tier, task fit and available usage. Split equally suitable independent assignments in each batch evenly between OpenAI and Anthropic. Give a single tie or odd extra to the family opposite the lead. Never split work just to balance. Exclude reviews and keep no historical counters.
 
 Sol never takes dispatched roles. Fable dispatch is Advisor-only. A failed task returns to the lead with its evidence. Report permission, authentication, and tool failures instead of switching models. Use included quota only. Never spend overage credits or lower effort.
 
 {{ if eq $role "personal" -}}
-For either lead, dispatch Opus 5.6 at medium or high through Antigravity first, including builders, plan reviews (high) and implementation reviews (medium). Use `claude-opus-5-6-medium` for medium and `claude-opus-5-6-high` for high. Count both as Anthropic. If that route is unavailable, use Claude Code at the same effort. Use Claude Code directly for xhigh Opus, Haiku and approved Fable. The active lead stays put.
+Before each Opus 5.6 dispatch at medium or high, including builders, plan reviews (high) and implementation reviews (medium), read `~/.config/agent-routing/anthropic` as a single value. Change this unmanaged setting only on user request. Missing means `agy-first`. If unreadable or invalid, report it and use `agy-first`. This preference does not select the builder family.
+- `agy-first` tries Antigravity then Claude Code.
+- `claude-first` tries Claude Code then Antigravity.
+- Try the second route only if the first is unavailable, at the same effort. On Antigravity use `claude-opus-5-6-medium` for medium and `claude-opus-5-6-high` for high. Count both as Anthropic. Use Claude Code directly for xhigh Opus, Haiku and approved Fable. The active lead stays put.
 
 Unavailable means out of included usage or still failing after one retry during an outage. Only when the other family's eligible routes are unavailable may Gemini 4 Neon (`gemini-4-neon-high`) stand in for that family in an allowed role. Count it as that family for assignments and reviews. The lead tells the user when Neon stood in.
 {{- else -}}

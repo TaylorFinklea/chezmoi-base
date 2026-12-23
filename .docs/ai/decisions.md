@@ -456,3 +456,12 @@ can reserve the other family for review. The existing peer challenges scope
 on large plans and checks delivery against the original request. Small fixes
 keep a focused review. Revisit on 2027-03-15 or if routing goes outside the
 chosen provider limits or reviews miss a requested outcome.
+
+## [2026-12-22] Separate personal builder choice from Opus route order
+
+The owner approved a freeze exception because balancing could leave all
+implementation with the lead and fixed route order could leave subscription
+capacity unused. With `opposite-only`, only the other family implements, even
+for fixes. Stop if it cannot build. The independent `anthropic` preference
+can put Claude Code first. Defaults and work routing stay unchanged.
+Revisit on 2027-03-15 or if either preference is bypassed.

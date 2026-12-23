@@ -1,5 +1,5 @@
 # chezmoi-base status
-As of 2026-12-19
+As of 2026-12-22
 
 ## Agent workflow
 ### [done] STATUS.md and tk standard
@@ -28,9 +28,9 @@ As of 2026-12-19
 - On work Macs Codex leads and Copilot CLI runs approved Claude assignments
 - Offload mechanical work when it saves at least half the lead context
 - One peer challenges large plans and checks changes against the original request
-- On personal Macs either lead can keep all builds in its own family
+- Personal leads can balance builds or assign them to their own or the other family
 - Managed OMP integrations retired in both overlays
-> Updated routing and reviewer instructions verified on this personal Mac. Work Mac activation is pending.
+> Personal routing verified in rendered instructions. Work Mac activation is pending.
 
 ## Editors
 ### [done] Neovim Python setup
@@ -45,11 +45,11 @@ As of 2026-12-19
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-22 Either personal lead can assign all implementation to the other family and prefer Claude Code for Opus.
 - 2026-12-19 Rex maps Cmd+H/L to Alt+H/L to match Ghostty.
 - 2026-12-18 Neovim maps Cmd+H/L to adjacent open files in Normal mode.
 - 2026-12-18 Nushell shares the Starship prompt with Fish and Zsh.
 - 2026-12-18 Fish history scrolls through older matches and shows the Ctrl+R shortcut for Atuin.
-- 2026-12-17 Separated personal and work model access and added reviews against the original request.
 
 ## Not verified
 - The status board on a phone and in the light theme
