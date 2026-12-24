@@ -1,8 +1,9 @@
 """Two-row Codex statusline: newline-delimited MCP over stdio, stdlib only.
 
-Row one is identity (folder, branch, model, state); row two is usage gauges
-and the thread name. Fields without data are hidden. Only version 1 UI extension
-features are used.
+Row one is identity (folder, branch, model, state, thread name); row two is
+usage (context used, weekly allowance left, thread tokens, estimated cost), then
+permissions and version. Fields without data are hidden. Only version 1 UI
+extension features are used.
 """
 
 import json
@@ -19,10 +20,16 @@ ROW_ONE = (
     "branch",
     "model",
     "state",
+    "thread_name",
+)
+ROW_TWO = (
+    "context",
+    "weekly",
+    "thread_tokens",
+    "cost",
     "permissions",
     "version",
 )
-ROW_TWO = ("context", "weekly", "thread_name")
 SHOW_EFFORT = True  # reasoning level next to the model
 SHOW_PROGRESS_BAR = True
 SHOW_CONTEXT_COUNT = True  # used tokens after the context bar
@@ -89,23 +96,30 @@ def compact(tokens):
 
 
 def reset_label(epoch):
-    """Format a future reset as its local weekday, such as Tue."""
+    """Format a future reset in local time, such as Tue 3:20p."""
     epoch = number(epoch)
     if epoch is None or epoch <= time.time():
         return None
     try:
-        return time.strftime("%a", time.localtime(epoch))
+        local = time.localtime(epoch)
+        half = "p" if local.tm_hour >= 12 else "a"
+        day = time.strftime("%a", local)
+        return f"{day} {local.tm_hour % 12 or 12}:{local.tm_min:02d}{half}"
     except (OverflowError, ValueError, OSError):
         return None
 
 
-def gauge(name, percent, suffix=None):
+def gauge(name, percent, suffix=None, remaining=False):
+    """Show percent used, or percent left; the color always tracks usage."""
     percent = number(percent)
     if percent is None:
         return None
-    parts = [name, f"{percent:.0f}%"]
+    shown = max(0, 100 - percent) if remaining else percent
+    parts = [name, f"{shown:.0f}%"]
+    if remaining:
+        parts.append("left")
     if SHOW_PROGRESS_BAR:
-        filled = min(BAR_WIDTH, int(percent * BAR_WIDTH / 100 + 0.5))
+        filled = min(BAR_WIDTH, int(shown * BAR_WIDTH / 100 + 0.5))
         parts.append("▓" * filled + "░" * (BAR_WIDTH - filled))
     if suffix:
         parts.append(suffix)
@@ -127,7 +141,8 @@ def weekly_gauge(limits):
             if duration is None or abs(duration - WEEK_MINUTES) > WEEK_MINUTES * 0.05:
                 continue
             reset = SHOW_RESET_TIME and reset_label(window.get("resets_at"))
-            result = gauge("7d", window.get("used_percent"), reset and f"→{reset}")
+            suffix = reset and f"→{reset}"
+            result = gauge("7d", window.get("used_percent"), suffix, remaining=True)
             if result:
                 return result
     return None
@@ -165,6 +180,18 @@ def render_field(name, state):
         )
     if name == "weekly":
         return weekly_gauge((state.get("account") or {}).get("rate_limits"))
+    if name == "thread_tokens":
+        total = (thread.get("usage") or {}).get("total") or {}
+        # Input already includes cache reads and writes.
+        sent = number(total.get("total_input_tokens"))
+        received = number(total.get("output_tokens"))
+        if sent is None or received is None:
+            return None
+        return label(f"thread {compact(sent + received)}", "status-usage")
+    if name == "cost":
+        cost = (thread.get("usage") or {}).get("cost") or {}
+        usd = number(cost.get("total_cost_usd"))
+        return label(None if usd is None else f"est ${usd:.2f}", "status-usage")
     return None
 
 

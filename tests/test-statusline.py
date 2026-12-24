@@ -37,16 +37,7 @@ class StatuslineTest(unittest.TestCase):
         self.git("init", "-q")
         self.git("symbolic-ref", "HEAD", "refs/heads/feature/one")
 
-        # A bogus GIT_DIR must not redirect the branch lookup.
-        env = dict(os.environ, TZ="UTC", LC_ALL="C", GIT_DIR="/nonexistent")
-        self.server = subprocess.Popen(
-            [sys.executable, "-u", str(SCRIPT)],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            env=env,
-        )
-        self.addCleanup(self.stop)
-        self.request_id = 0
+        self.start("UTC")
         entrypoint = self.request("tools/list")["result"]["tools"][0]["_meta"]
         self.uri = entrypoint["openai/ui"]["entrypoints"][0]["resourceUri"]
         self.state = {
@@ -69,18 +60,40 @@ class StatuslineTest(unittest.TestCase):
                 },
                 "workspace": {"cwd": str(self.repo)},
                 "permissions": {"display_name": "Workspace", "type": "disabled"},
-                "usage": {"context": {"used_tokens": 48200, "used_percentage": 24}},
+                "usage": {
+                    "context": {"used_tokens": 48200, "used_percentage": 24},
+                    "total": {
+                        "total_input_tokens": 120000,
+                        "cache_read_input_tokens": 90000,
+                        "cache_write_input_tokens": 10000,
+                        "other_input_tokens": 20000,
+                        "output_tokens": 3456,
+                    },
+                    "cost": {"total_cost_usd": 1.234, "total_credits": 50},
+                },
             },
         }
+
+    def start(self, tz):
+        # A bogus GIT_DIR must not redirect the branch lookup.
+        env = dict(os.environ, TZ=tz, LC_ALL="C", GIT_DIR="/nonexistent")
+        self.server = subprocess.Popen(
+            [sys.executable, "-u", str(SCRIPT)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            env=env,
+        )
+        self.addCleanup(self.stop, self.server)
+        self.request_id = 0
 
     def git(self, *args):
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         subprocess.run(["git", "-C", str(self.repo), *args], check=True, env=env)
 
-    def stop(self):
-        self.server.stdin.close()
-        self.server.wait(timeout=5)
-        self.server.stdout.close()
+    def stop(self, server):
+        server.stdin.close()
+        server.wait(timeout=5)
+        server.stdout.close()
 
     def request(self, method, params=None):
         self.request_id += 1
@@ -114,7 +127,10 @@ class StatuslineTest(unittest.TestCase):
         ]
 
     def usage(self, state):
-        return [text for text, _ in self.rows(state)[-1]]
+        return [text for text, _ in self.rows(state)[1]]
+
+    def weekly(self, state):
+        return [text for text in self.usage(state) if text.startswith("7d")]
 
     def test_discovery(self):
         info = self.request("initialize")["result"]["serverInfo"]
@@ -138,13 +154,15 @@ class StatuslineTest(unittest.TestCase):
                     ("⎇ feature/one", "status-branch"),
                     ("Model X high", "status-model"),
                     ("working", "status-state"),
-                    ("Workspace", "status-mode"),
-                    ("Codex v1.2.3", "status-metadata"),
+                    ("Fix footer", "status-thread"),
                 ],
                 [
                     ("ctx 24% ▓░░░░ 48k", "green"),
-                    ("7d 65% ▓▓▓░░ →Tue", "yellow"),
-                    ("Fix footer", "status-thread"),
+                    ("7d 35% left ▓▓░░░ →Tue 3:20p", "yellow"),
+                    ("thread 123k", "status-usage"),
+                    ("est $1.23", "status-usage"),
+                    ("Workspace", "status-mode"),
+                    ("Codex v1.2.3", "status-metadata"),
                 ],
             ],
         )
@@ -161,9 +179,9 @@ class StatuslineTest(unittest.TestCase):
         identity, usage = self.rows(changed)
         self.assertEqual(
             [text for text, _ in identity],
-            ["demo", "⎇ two", "Model X high", "ready", "Workspace", "Codex v1.3.0"],
+            ["demo", "⎇ two", "Model X high", "ready", "x" * 23 + "…"],
         )
-        self.assertEqual(usage[-1], ("x" * 23 + "…", "status-thread"))
+        self.assertEqual(usage[-1], ("Codex v1.3.0", "status-metadata"))
 
     def test_missing_fields(self):
         for empty in ({}, {"thread": None, "account": None, "app": None}):
@@ -199,31 +217,72 @@ class StatuslineTest(unittest.TestCase):
         del context["used_percentage"]
         self.assertEqual(self.rows(self.state)[1][0], ("ctx 48k", "status-usage"))
 
+    def test_weekly_remaining_and_colors(self):
+        for used, text, color in (
+            (0, "7d 100% left ▓▓▓▓▓", "green"),
+            (49, "7d 51% left ▓▓▓░░", "green"),
+            (50, "7d 50% left ▓▓▓░░", "yellow"),
+            (61, "7d 39% left ▓▓░░░", "yellow"),
+            (80, "7d 20% left ▓░░░░", "red"),
+            (100, "7d 0% left ░░░░░", "red"),
+            (130, "7d 0% left ░░░░░", "red"),
+        ):
+            limits = [limit("codex", window(used, 10080))]
+            self.state["account"]["rate_limits"] = limits
+            self.assertEqual(self.rows(self.state)[1][1], (text, color))
+
+    def test_reset_uses_local_time(self):
+        for tz, expected in (
+            ("XST+3:20", "Tue 12:00p"),
+            ("XST+15:15", "Tue 12:05a"),
+            ("XST+16", "Mon 11:20p"),
+        ):
+            self.start(tz)
+            self.assertEqual(
+                self.weekly(self.state), [f"7d 35% left ▓▓░░░ →{expected}"]
+            )
+
+    def test_thread_tokens_and_cost(self):
+        usage = self.state["thread"]["usage"]
+        usage["total"] = {"total_input_tokens": 0, "output_tokens": 0}
+        usage["cost"] = {"total_cost_usd": 0}
+        self.assertEqual(self.usage(self.state)[2:4], ["thread 0", "est $0.00"])
+        usage["total"] = {"total_input_tokens": 1_200_000, "output_tokens": 50_000}
+        usage["cost"] = {"total_cost_usd": 12.5}
+        self.assertEqual(self.usage(self.state)[2:4], ["thread 1.2M", "est $12.50"])
+        # Credits are not dollars, and a partial total would understate usage.
+        for total, cost in (
+            (None, None),
+            ({}, {}),
+            ({"total_input_tokens": 5}, {"total_credits": 9}),
+        ):
+            usage["total"], usage["cost"] = total, cost
+            self.assertEqual(self.usage(self.state)[2:], ["Workspace", "Codex v1.2.3"])
+
     def test_weekly_limit_and_resets(self):
-        self.state["thread"]["name"] = None
         limits = self.state["account"]["rate_limits"]
         # Past, absent and out-of-range resets drop only the arrow.
         for reset in (time.time() - 60, None, 1e300):
             limits[1] = limit("codex", window(32, 10080, reset))
-            self.assertEqual(self.usage(self.state)[1:], ["7d 32% ▓▓░░░"])
+            self.assertEqual(self.weekly(self.state), ["7d 68% left ▓▓▓░░"])
         # Unknown durations are hidden; unrelated limits never count.
         limits[1] = limit("codex", window(5, 60), window(5, None))
-        self.assertEqual(self.usage(self.state)[1:], [])
+        self.assertEqual(self.weekly(self.state), [])
         del limits[1]
         self.assertEqual(limits, [limit("other", window(98, 10080))])
-        self.assertEqual(self.usage(self.state)[1:], [])
+        self.assertEqual(self.weekly(self.state), [])
 
     def test_five_hour_limit_is_ignored(self):
-        self.state["thread"]["name"] = None
         five_hour = window(32, 300, WEEKLY_RESET)
         weekly = window(65, 10080, WEEKLY_RESET)
         for windows, expected in (
             ((five_hour,), []),
-            ((five_hour, weekly), ["7d 65% ▓▓▓░░ →Tue"]),
-            ((weekly, five_hour), ["7d 65% ▓▓▓░░ →Tue"]),
+            ((five_hour, weekly), ["7d 35% left ▓▓░░░ →Tue 3:20p"]),
+            ((weekly, five_hour), ["7d 35% left ▓▓░░░ →Tue 3:20p"]),
         ):
             self.state["account"]["rate_limits"] = [limit("codex", *windows)]
-            self.assertEqual(self.usage(self.state)[1:], expected)
+            self.assertEqual(self.weekly(self.state), expected)
+            self.assertFalse(any("5h" in text for text in self.usage(self.state)))
 
 
 if __name__ == "__main__":
