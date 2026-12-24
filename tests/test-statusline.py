@@ -129,11 +129,22 @@ class StatuslineTest(unittest.TestCase):
         self.assertEqual(content["mimeType"], "application/json")
         return json.loads(content["text"])
 
+    def groups(self, state):
+        """Return each row as groups of exact label text, padding included."""
+        return [
+            [[f["children"][0] for f in group["children"]] for group in row["children"]]
+            for row in self.tree(state)["children"]
+        ]
+
     def rows(self, state):
-        """Return each row as (text, color) pairs."""
+        """Return each row as (text, color) pairs, ignoring groups and padding."""
         tree = self.tree(state)
         return [
-            [(f["children"][0], f["props"]["color"]) for f in row["children"]]
+            [
+                (f["children"][0].strip(), f["props"]["color"])
+                for group in row["children"]
+                for f in group["children"]
+            ]
             for row in (tree["children"] if tree else [])
         ]
 
@@ -177,12 +188,57 @@ class StatuslineTest(unittest.TestCase):
                 ],
             ],
         )
-        layout = {"gap": 2, "rowGap": 0, "wrap": "wrap"}
+
+    def test_group_layout(self):
         self.assertEqual(
-            [row["props"] for row in self.tree(self.state)["children"]],
+            self.groups(self.state),
+            [
+                [
+                    [" demo", "⎇ feature/one"],
+                    ["Model X high", "working"],
+                    ["Fix footer "],
+                ],
+                [
+                    [" ctx 24% ▓░░░░ 48k", "7d 35% left ▓▓░░░ →Tue 3:20p"],
+                    ["thread 123k", "est $1.23"],
+                    ["Workspace", "Codex v1.2.3 "],
+                ],
+            ],
+        )
+        rows = self.tree(self.state)["children"]
+        layout = {"gap": 4, "rowGap": 0, "wrap": "wrap", "justify": "between"}
+        self.assertEqual(
+            [row["props"] for row in rows],
             [
                 {**layout, "background": STYLE["surface.background"]},
                 {**layout, "background": STYLE["background"]},
+            ],
+        )
+        for row in rows:
+            for group in row["children"]:
+                self.assertEqual(group["type"], "row")
+                self.assertEqual(
+                    group["props"], {"gap": 2, "rowGap": 0, "wrap": "wrap"}
+                )
+            # Edge spaces survive only where whitespace is preserved.
+            labels = [f for group in row["children"] for f in group["children"]]
+            preserved = [f["props"].get("preserveWhitespace", False) for f in labels]
+            middle = [False] * (len(labels) - 2)
+            self.assertEqual(preserved, [True, *middle, True])
+
+    def test_missing_fields_keep_groups_clean(self):
+        thread = self.state["thread"]
+        thread["name"] = None
+        thread["workspace"] = {}
+        thread["agent"] = {}
+        thread["usage"] = {"context": {"used_tokens": 48200}}
+        self.state["app"] = {}
+        # Empty groups vanish, and padding moves to the remaining edges.
+        self.assertEqual(
+            self.groups(self.state),
+            [
+                [[" Model X high "]],
+                [[" ctx 48k", "7d 35% left ▓▓░░░ →Tue 3:20p"], ["Workspace "]],
             ],
         )
 

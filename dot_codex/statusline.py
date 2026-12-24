@@ -2,8 +2,9 @@
 
 Row one is identity (folder, branch, model, state, thread name); row two is
 usage (context used, weekly allowance left, thread tokens, estimated cost), then
-permissions and version. Fields without data are hidden. Only version 1 UI
-extension features are used.
+permissions and version. Each row spreads its groups of related fields across the
+footer. Fields without data are hidden, as are groups left empty. Only version 1
+UI extension features are used.
 """
 
 import json
@@ -14,22 +15,20 @@ import sys
 import time
 
 
-# Customize: remove or reorder fields, then restart the MCP server.
+# Customize: remove, reorder or regroup fields, then restart the MCP server.
+# Each inner tuple is one group; a group of one needs its trailing comma.
 ROW_ONE = (
-    "directory",
-    "branch",
-    "model",
-    "state",
-    "thread_name",
+    ("directory", "branch"),
+    ("model", "state"),
+    ("thread_name",),
 )
 ROW_TWO = (
-    "context",
-    "weekly",
-    "thread_tokens",
-    "cost",
-    "permissions",
-    "version",
+    ("context", "weekly"),
+    ("thread_tokens", "cost"),
+    ("permissions", "version"),
 )
+GROUP_GAP, FIELD_GAP = 4, 2  # minimum columns between groups, and within one
+EDGE_PADDING = 1  # columns before a row's first field and after its last
 SHOW_EFFORT = True  # reasoning level next to the model
 SHOW_PROGRESS_BAR = True
 SHOW_CONTEXT_COUNT = True  # used tokens after the context bar
@@ -201,14 +200,30 @@ def render_field(name, state):
     return None
 
 
+def row(children, gap, **props):
+    props = {"gap": gap, "rowGap": 0, "wrap": "wrap", **props}
+    return {"type": "row", "props": props, "children": children}
+
+
+def pad(field, left=0, right=0):
+    """Add spaces inside a label, since rows have no padding of their own."""
+    field["props"]["preserveWhitespace"] = True
+    field["children"] = [" " * left + field["children"][0] + " " * right]
+
+
 def render(state):
     """Return the UI tree for this resource read's thread."""
     rows = []
     for names, background in ((ROW_ONE, SURFACE), (ROW_TWO, BACKGROUND)):
-        fields = [field for name in names if (field := render_field(name, state))]
-        if fields:
-            props = {"gap": 2, "rowGap": 0, "wrap": "wrap", "background": background}
-            rows.append({"type": "row", "props": props, "children": fields})
+        groups = []
+        for group in names:
+            fields = [field for name in group if (field := render_field(name, state))]
+            if fields:
+                groups.append(row(fields, FIELD_GAP))
+        if groups:
+            pad(groups[0]["children"][0], left=EDGE_PADDING)
+            pad(groups[-1]["children"][-1], right=EDGE_PADDING)
+            rows.append(row(groups, GROUP_GAP, justify="between", background=background))
     return {"type": "col", "props": {"gap": 0}, "children": rows} if rows else None
 
 
