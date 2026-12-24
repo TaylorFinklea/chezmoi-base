@@ -1,10 +1,10 @@
 """Two-row Codex statusline: newline-delimited MCP over stdio, stdlib only.
 
-Row one is identity (folder, branch, model, state, thread name); row two is
-usage (context used, weekly allowance left, thread tokens, estimated cost), then
-permissions and version. Each row spreads its groups of related fields across the
-footer. Fields without data are hidden, as are groups left empty. Only version 1
-UI extension features are used.
+Row one is identity (folder, branch, model, state, thread name, path); row two
+is usage (context used, weekly allowance left, thread tokens, estimated cost),
+then permissions, approval mode and version. Each row spreads its groups of
+related fields across the footer. Fields without data are hidden, as are groups
+left empty. Only version 1 UI extension features are used.
 """
 
 import json
@@ -18,14 +18,14 @@ import time
 # Customize: remove, reorder or regroup fields, then restart the MCP server.
 # Each inner tuple is one group; a group of one needs its trailing comma.
 ROW_ONE = (
-    ("directory", "branch"),
-    ("model", "state"),
-    ("thread_name",),
+    ("directory", "branch", "model"),
+    ("state",),
+    ("thread_name", "path"),
 )
 ROW_TWO = (
     ("context", "weekly"),
     ("thread_tokens", "cost"),
-    ("permissions", "version"),
+    ("permissions", "approval", "version"),
 )
 GROUP_GAP, FIELD_GAP = 4, 2  # minimum columns between groups, and within one
 EDGE_PADDING = 1  # columns before a row's first field and after its last
@@ -42,6 +42,14 @@ BACKGROUND, SURFACE = "#0D0D15", "#1A1A28"
 TEXT, MUTED, SUBDUED = "#D8DCF0", "#B8BCD8", "#9397B5"
 BLUE, MINT, PURPLE, CYAN = "#4F9CFF", "#3DDC97", "#C774FF", "#2FD6E0"
 GOLD, CORAL = "#FFD166", "#FF5370"
+
+APPROVAL_LABELS = {
+    "on-request": "Ask on request",
+    "never": "Never ask",
+    "untrusted": "Ask if untrusted",
+    "granular": "Granular",
+}
+AUTO_REVIEW_LABEL = "Approve for me"
 
 WEEK_MINUTES = 7 * 24 * 60
 
@@ -65,13 +73,41 @@ def number(value):
     return None
 
 
-def label(value, color, limit=FIELD_MAX):
+def visible_text(value, limit=FIELD_MAX, keep_end=False):
+    """Collapse whitespace and shorten to the limit, as shown in the footer."""
     value = " ".join(str(value or "").split())
+    if len(value) > limit:
+        cut = limit - 1
+        value = "…" + value[-cut:] if keep_end else value[:cut] + "…"
+    return value
+
+
+def label(value, color, limit=FIELD_MAX, keep_end=False):
+    value = visible_text(value, limit, keep_end)
     if not value:
         return None
-    if len(value) > limit:
-        value = value[: limit - 1] + "…"
     return {"type": "text", "props": {"color": color}, "children": [value]}
+
+
+def short_path(cwd):
+    """Abbreviate the home directory to ~, but not paths that merely start like it."""
+    path = cwd.rstrip("/") or cwd[:1]
+    home = os.path.expanduser("~").rstrip("/")
+    if home and (path == home or path.startswith(home + "/")):
+        return "~" + path[len(home) :]
+    return path
+
+
+def approval_label(thread):
+    """Name the reported approval mode, unless permissions already show it."""
+    approval = thread.get("approval") or {}
+    policy = approval.get("policy")
+    text = APPROVAL_LABELS.get(policy)
+    # Under "never" there are no requests for the reviewer to handle.
+    if text and policy != "never" and approval.get("reviewer") == "auto-review":
+        text = AUTO_REVIEW_LABEL
+    shown = visible_text((thread.get("permissions") or {}).get("display_name"))
+    return None if text and text.lower() in shown.lower() else text
 
 
 def git_branch(cwd):
@@ -155,10 +191,12 @@ def weekly_gauge(limits):
 
 def render_field(name, state):
     thread = state.get("thread") or {}
-    if name == "directory" or name == "branch":
+    if name in ("directory", "branch", "path"):
         cwd = (thread.get("workspace") or {}).get("cwd") or ""
         if name == "directory":
             return label(os.path.basename(cwd.rstrip("/")) or cwd, BLUE)
+        if name == "path":
+            return label(short_path(cwd), BLUE, keep_end=True)
         branch = git_branch(cwd)
         return label(branch and f"⎇ {branch}", MINT)
     if name == "model":
@@ -169,7 +207,11 @@ def render_field(name, state):
         return label((thread.get("agent") or {}).get("state"), CYAN)
     if name == "permissions":
         permissions = thread.get("permissions") or {}
-        return label(permissions.get("display_name"), MUTED)
+        # "disabled" means no sandbox at all, which Codex calls Full Access.
+        color = CORAL if permissions.get("type") == "disabled" else MUTED
+        return label(permissions.get("display_name"), color)
+    if name == "approval":
+        return label(approval_label(thread), MUTED)
     if name == "version":
         version = (state.get("app") or {}).get("cli_version")
         return label(version and f"Codex v{version}", SUBDUED)

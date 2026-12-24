@@ -43,7 +43,8 @@ class StatuslineTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.repo = Path(temp.name) / "demo"
+        self.home = temp.name
+        self.repo = Path(self.home) / "demo"
         self.repo.mkdir()
         self.git("init", "-q")
         self.git("symbolic-ref", "HEAD", "refs/heads/feature/one")
@@ -70,7 +71,13 @@ class StatuslineTest(unittest.TestCase):
                     "reasoning_level": "high",
                 },
                 "workspace": {"cwd": str(self.repo)},
-                "permissions": {"display_name": "Workspace", "type": "disabled"},
+                "permissions": {
+                    "display_name": "Workspace",
+                    "type": "managed",
+                    "file_system": {"type": "restricted"},
+                    "network": "restricted",
+                },
+                "approval": {"policy": "on-request", "reviewer": "user"},
                 "usage": {
                     "context": {"used_tokens": 48200, "used_percentage": 24},
                     "total": {
@@ -85,9 +92,10 @@ class StatuslineTest(unittest.TestCase):
             },
         }
 
-    def start(self, tz):
+    def start(self, tz, home=None):
         # A bogus GIT_DIR must not redirect the branch lookup.
         env = dict(os.environ, TZ=tz, LC_ALL="C", GIT_DIR="/nonexistent")
+        env["HOME"] = self.home if home is None else home
         self.server = subprocess.Popen(
             [sys.executable, "-u", str(SCRIPT)],
             stdin=subprocess.PIPE,
@@ -151,6 +159,16 @@ class StatuslineTest(unittest.TestCase):
     def usage(self, state):
         return [text for text, _ in self.rows(state)[1]]
 
+    def access(self, state):
+        """Return the permissions and approval labels, which precede the version."""
+        return self.rows(state)[1][4:-1]
+
+    def path(self, cwd):
+        self.state["thread"]["workspace"] = {"cwd": cwd}
+        text, color = self.rows(self.state)[0][-1]
+        self.assertEqual(color, PATH)
+        return text
+
     def weekly(self, state):
         return [text for text in self.usage(state) if text.startswith("7d")]
 
@@ -177,6 +195,7 @@ class StatuslineTest(unittest.TestCase):
                     ("Model X high", MODEL),
                     ("working", STATE),
                     ("Fix footer", TEXT),
+                    ("~/demo", PATH),
                 ],
                 [
                     ("ctx 24% ▓░░░░ 48k", OK),
@@ -184,6 +203,7 @@ class StatuslineTest(unittest.TestCase):
                     ("thread 123k", MUTED),
                     ("est $1.23", MUTED),
                     ("Workspace", MUTED),
+                    ("Ask on request", MUTED),
                     ("Codex v1.2.3", SUBDUED),
                 ],
             ],
@@ -194,14 +214,14 @@ class StatuslineTest(unittest.TestCase):
             self.groups(self.state),
             [
                 [
-                    [" demo", "⎇ feature/one"],
-                    ["Model X high", "working"],
-                    ["Fix footer "],
+                    [" demo", "⎇ feature/one", "Model X high"],
+                    ["working"],
+                    ["Fix footer", "~/demo "],
                 ],
                 [
                     [" ctx 24% ▓░░░░ 48k", "7d 35% left ▓▓░░░ →Tue 3:20p"],
                     ["thread 123k", "est $1.23"],
-                    ["Workspace", "Codex v1.2.3 "],
+                    ["Workspace", "Ask on request", "Codex v1.2.3 "],
                 ],
             ],
         )
@@ -238,7 +258,10 @@ class StatuslineTest(unittest.TestCase):
             self.groups(self.state),
             [
                 [[" Model X high "]],
-                [[" ctx 48k", "7d 35% left ▓▓░░░ →Tue 3:20p"], ["Workspace "]],
+                [
+                    [" ctx 48k", "7d 35% left ▓▓░░░ →Tue 3:20p"],
+                    ["Workspace", "Ask on request "],
+                ],
             ],
         )
 
@@ -252,7 +275,7 @@ class StatuslineTest(unittest.TestCase):
         identity, usage = self.rows(changed)
         self.assertEqual(
             [text for text, _ in identity],
-            ["demo", "⎇ two", "Model X high", "ready", "x" * 23 + "…"],
+            ["demo", "⎇ two", "Model X high", "ready", "x" * 23 + "…", "~/demo"],
         )
         self.assertEqual(usage[-1], ("Codex v1.3.0", SUBDUED))
 
@@ -270,7 +293,7 @@ class StatuslineTest(unittest.TestCase):
         }
         self.assertEqual(
             self.rows(sparse),
-            [[(self.repo.parent.name, PATH), ("Model X", MODEL)]],
+            [[(self.repo.parent.name, PATH), ("Model X", MODEL), ("~", PATH)]],
         )
 
     def test_overage_and_colors(self):
@@ -330,7 +353,91 @@ class StatuslineTest(unittest.TestCase):
             ({"total_input_tokens": 5}, {"total_credits": 9}),
         ):
             usage["total"], usage["cost"] = total, cost
-            self.assertEqual(self.usage(self.state)[2:], ["Workspace", "Codex v1.2.3"])
+            self.assertEqual(
+                self.usage(self.state)[2:],
+                ["Workspace", "Ask on request", "Codex v1.2.3"],
+            )
+
+    def test_full_access_is_highlighted(self):
+        thread = self.state["thread"]
+        thread["permissions"] = {"display_name": "Full Access", "type": "disabled"}
+        thread["approval"] = {"policy": "never", "reviewer": "user"}
+        self.assertEqual(
+            self.access(self.state), [("Full Access", DANGER), ("Never ask", MUTED)]
+        )
+        # The type decides the color, not the name.
+        thread["permissions"] = {"display_name": "Full Access", "type": "external"}
+        self.assertEqual(self.access(self.state)[0], ("Full Access", MUTED))
+
+    def test_approval_modes(self):
+        for policy, reviewer, expected in (
+            ("on-request", "user", "Ask on request"),
+            ("never", "user", "Never ask"),
+            ("untrusted", "user", "Ask if untrusted"),
+            ("granular", "user", "Granular"),
+            ("on-request", "auto-review", "Approve for me"),
+            # With no requests, there is nothing for a reviewer to approve.
+            ("never", "auto-review", "Never ask"),
+        ):
+            with self.subTest(policy=policy, reviewer=reviewer):
+                approval = {"policy": policy, "reviewer": reviewer}
+                self.state["thread"]["approval"] = approval
+                self.assertEqual(
+                    self.access(self.state), [("Workspace", MUTED), (expected, MUTED)]
+                )
+
+    def test_approval_is_not_repeated(self):
+        thread = self.state["thread"]
+        thread["approval"] = {"policy": "on-request", "reviewer": "auto-review"}
+        for name in ("Approve for me", "Workspace (approve for me)"):
+            thread["permissions"]["display_name"] = name
+            self.assertEqual(self.access(self.state), [(name, MUTED)])
+        # Only the text on screen counts, after spaces collapse and names shorten.
+        thread["permissions"]["display_name"] = "Approve  for\nme"
+        self.assertEqual(self.access(self.state), [("Approve for me", MUTED)])
+        name = "Workspace with a long profile description: Approve for me"
+        thread["permissions"]["display_name"] = name
+        self.assertEqual(
+            self.access(self.state),
+            [(name[:39] + "…", MUTED), ("Approve for me", MUTED)],
+        )
+
+    def test_missing_approval_or_permissions(self):
+        thread = self.state["thread"]
+        # Approval is never inferred from permissions, or from a partial value.
+        thread["permissions"] = {"display_name": "Full Access", "type": "disabled"}
+        for approval in (None, {}, {"reviewer": "auto-review"}, {"policy": "new"}):
+            thread["approval"] = approval
+            self.assertEqual(self.access(self.state), [("Full Access", DANGER)])
+        del thread["approval"]
+        self.assertEqual(self.access(self.state), [("Full Access", DANGER)])
+        thread["permissions"] = None
+        self.assertEqual(self.access(self.state), [])
+        thread["approval"] = {"policy": "never", "reviewer": "user"}
+        self.assertEqual(self.access(self.state), [("Never ask", MUTED)])
+
+    def test_path_abbreviates_home_only_at_a_boundary(self):
+        self.start("UTC", home="/profiles/me")
+        for cwd, expected in (
+            ("/profiles/me", "~"),
+            ("/profiles/me/", "~"),
+            ("/profiles/me/git/demo", "~/git/demo"),
+            ("/profiles/meg/demo", "/profiles/meg/demo"),
+            ("/srv/profiles/me/demo", "/srv/profiles/me/demo"),
+            ("/", "/"),
+        ):
+            with self.subTest(cwd=cwd):
+                self.assertEqual(self.path(cwd), expected)
+        self.start("UTC", home="/")
+        self.assertEqual(self.path("/srv/demo"), "/srv/demo")
+
+    def test_long_path_keeps_its_end(self):
+        self.start("UTC", home="/profiles/me")
+        text = self.path("/profiles/me/" + "nested/" * 20 + "my-project")
+        self.assertEqual(text, "…" + ("nested/" * 20 + "my-project")[-39:])
+        self.assertTrue(text.endswith("/my-project"))
+        exact = "/" + "x" * 39
+        self.assertEqual(self.path(exact), exact)
 
     def test_weekly_limit_and_resets(self):
         limits = self.state["account"]["rate_limits"]
