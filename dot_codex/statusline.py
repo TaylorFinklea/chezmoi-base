@@ -1,0 +1,247 @@
+"""Two-row Codex statusline: newline-delimited MCP over stdio, stdlib only.
+
+Row one is identity (folder, branch, model, state); row two is usage gauges
+and the thread name. Fields without data are hidden. Only version 1 UI extension
+features are used.
+"""
+
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+
+
+# Customize: remove or reorder fields, then restart the MCP server.
+ROW_ONE = (
+    "directory",
+    "branch",
+    "model",
+    "state",
+    "permissions",
+    "version",
+)
+ROW_TWO = ("context", "weekly", "thread_name")
+SHOW_EFFORT = True  # reasoning level next to the model
+SHOW_PROGRESS_BAR = True
+SHOW_CONTEXT_COUNT = True  # used tokens after the context bar
+SHOW_RESET_TIME = True
+BAR_WIDTH = 5
+WARN_AT, DANGER_AT = 50, 80  # percent used: green, then yellow, then red
+FIELD_MAX, THREAD_NAME_MAX = 40, 24  # characters
+
+WEEK_MINUTES = 7 * 24 * 60
+
+URI = "ui://codex-footer/statusline"
+TOOL = {
+    "name": "statusline",
+    "title": "Codex Dashboard",
+    "description": "Show workspace, model, state and usage in the Codex footer.",
+    "inputSchema": {"type": "object", "properties": {}},
+    "_meta": {
+        "openai/ui": {"entrypoints": [{"type": "statusline", "resourceUri": URI}]}
+    },
+}
+
+
+def number(value):
+    """Return a finite, non-negative number, or None."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if math.isfinite(value) and value >= 0:
+            return value
+    return None
+
+
+def label(value, color, limit=FIELD_MAX):
+    value = " ".join(str(value or "").split())
+    if not value:
+        return None
+    if len(value) > limit:
+        value = value[: limit - 1] + "…"
+    return {"type": "text", "props": {"color": color}, "children": [value]}
+
+
+def git_branch(cwd):
+    """Read HEAD's branch name; this runs no hooks and touches no network."""
+    if not cwd or not os.path.isabs(cwd):
+        return None
+    # Inherited GIT_DIR and friends would override the thread's own directory.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        result = subprocess.run(
+            ["git", "-C", cwd, "symbolic-ref", "--quiet", "--short", "HEAD"],
+            stdin=subprocess.DEVNULL,  # stdin carries the MCP stream
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env=env,
+            timeout=0.5,
+        )
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+    return result.stdout.decode("utf-8", "replace") if result.returncode == 0 else None
+
+
+def compact(tokens):
+    if tokens >= 1_000_000:
+        return f"{tokens / 1_000_000:.1f}M"
+    return f"{int(tokens // 1000)}k" if tokens >= 1000 else str(int(tokens))
+
+
+def reset_label(epoch):
+    """Format a future reset as its local weekday, such as Tue."""
+    epoch = number(epoch)
+    if epoch is None or epoch <= time.time():
+        return None
+    try:
+        return time.strftime("%a", time.localtime(epoch))
+    except (OverflowError, ValueError, OSError):
+        return None
+
+
+def gauge(name, percent, suffix=None):
+    percent = number(percent)
+    if percent is None:
+        return None
+    parts = [name, f"{percent:.0f}%"]
+    if SHOW_PROGRESS_BAR:
+        filled = min(BAR_WIDTH, int(percent * BAR_WIDTH / 100 + 0.5))
+        parts.append("▓" * filled + "░" * (BAR_WIDTH - filled))
+    if suffix:
+        parts.append(suffix)
+    color = "green"
+    if percent >= WARN_AT:
+        color = "red" if percent >= DANGER_AT else "yellow"
+    return label(" ".join(parts), color, limit=FIELD_MAX + BAR_WIDTH)
+
+
+def weekly_gauge(limits):
+    for item in limits or []:
+        # Other limits are separate allowances, never a stand-in for the main one.
+        if item.get("limit_id") != "codex":
+            continue
+        for key in ("primary_limit", "secondary_limit"):
+            window = item.get(key) or {}
+            duration = number(window.get("window_minutes"))
+            # Allow 5% because reported durations can be slightly off.
+            if duration is None or abs(duration - WEEK_MINUTES) > WEEK_MINUTES * 0.05:
+                continue
+            reset = SHOW_RESET_TIME and reset_label(window.get("resets_at"))
+            result = gauge("7d", window.get("used_percent"), reset and f"→{reset}")
+            if result:
+                return result
+    return None
+
+
+def render_field(name, state):
+    thread = state.get("thread") or {}
+    if name == "directory" or name == "branch":
+        cwd = (thread.get("workspace") or {}).get("cwd") or ""
+        if name == "directory":
+            return label(os.path.basename(cwd.rstrip("/")) or cwd, "status-path")
+        branch = git_branch(cwd)
+        return label(branch and f"⎇ {branch}", "status-branch")
+    if name == "model":
+        model = thread.get("model") or {}
+        parts = [model.get("display_name"), SHOW_EFFORT and model.get("reasoning_level")]
+        return label(" ".join(part for part in parts if part), "status-model")
+    if name == "state":
+        return label((thread.get("agent") or {}).get("state"), "status-state")
+    if name == "permissions":
+        permissions = thread.get("permissions") or {}
+        return label(permissions.get("display_name"), "status-mode")
+    if name == "version":
+        version = (state.get("app") or {}).get("cli_version")
+        return label(version and f"Codex v{version}", "status-metadata")
+    if name == "thread_name":
+        return label(thread.get("name"), "status-thread", THREAD_NAME_MAX)
+    if name == "context":
+        context = (thread.get("usage") or {}).get("context") or {}
+        tokens = number(context.get("used_tokens")) if SHOW_CONTEXT_COUNT else None
+        count = None if tokens is None else compact(tokens)
+        # Without a percentage there is no gauge, but the count is still useful.
+        return gauge("ctx", context.get("used_percentage"), count) or label(
+            count and f"ctx {count}", "status-usage"
+        )
+    if name == "weekly":
+        return weekly_gauge((state.get("account") or {}).get("rate_limits"))
+    return None
+
+
+def render(state):
+    """Return the UI tree for this resource read's thread."""
+    rows = []
+    for names in (ROW_ONE, ROW_TWO):
+        fields = [field for name in names if (field := render_field(name, state))]
+        if fields:
+            props = {"gap": 2, "rowGap": 0, "wrap": "wrap"}
+            rows.append({"type": "row", "props": props, "children": fields})
+    return {"type": "col", "props": {"gap": 0}, "children": rows} if rows else None
+
+
+def respond(method, params):
+    if method == "initialize":
+        return {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {"tools": {}, "resources": {}},
+            "serverInfo": {"name": "codex-footer", "version": "1.0"},
+        }
+    if method == "ping":
+        return {}
+    if method == "tools/list":
+        return {"tools": [TOOL]}
+    if method == "tools/call":
+        if params.get("name") != TOOL["name"]:
+            raise ValueError("Unknown tool name")
+        return {
+            "content": [{"type": "text", "text": f"The statusline resource is {URI}."}]
+        }
+    if method == "resources/list":
+        return {
+            "resources": [
+                {"name": "footer", "uri": URI, "mimeType": "application/json"}
+            ]
+        }
+    if method == "resources/templates/list":
+        return {"resourceTemplates": []}
+    if method == "resources/read":
+        if params.get("uri") != URI:
+            raise ValueError("Unknown resource URI")
+        state = params.get("_meta", {}).get("com.openai/codex-statusline-state") or {}
+        return {
+            "contents": [
+                {
+                    "uri": URI,
+                    "mimeType": "application/json",
+                    "text": json.dumps(render(state), ensure_ascii=False),
+                }
+            ]
+        }
+    raise KeyError(method)
+
+
+def main():
+    for line in sys.stdin.buffer:
+        reply = {"jsonrpc": "2.0", "id": None}
+        try:
+            request = json.loads(line)
+            if not isinstance(request, dict) or not isinstance(
+                request.get("method"), str
+            ):
+                reply["error"] = {"code": -32600, "message": "Invalid request"}
+            elif "id" not in request:
+                continue
+            else:
+                reply["id"] = request["id"]
+                reply["result"] = respond(request["method"], request.get("params", {}))
+        except json.JSONDecodeError:
+            reply["error"] = {"code": -32700, "message": "Parse error"}
+        except KeyError:
+            reply["error"] = {"code": -32601, "message": "Method not found"}
+        except (TypeError, ValueError, AttributeError):
+            reply["error"] = {"code": -32602, "message": "Invalid parameters"}
+        print(json.dumps(reply), flush=True)
+
+
+if __name__ == "__main__":
+    main()
