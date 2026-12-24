@@ -35,8 +35,14 @@ SHOW_PROGRESS_BAR = True
 SHOW_CONTEXT_COUNT = True  # used tokens after the context bar
 SHOW_RESET_TIME = True
 BAR_WIDTH = 5
-WARN_AT, DANGER_AT = 50, 80  # percent used: green, then yellow, then red
+WARN_AT, DANGER_AT = 50, 80  # percent used: mint, then gold, then coral
 FIELD_MAX, THREAD_NAME_MAX = 40, 24  # characters
+
+# Neon Arcade Blue; the Zed theme is canonical.
+BACKGROUND, SURFACE = "#0D0D15", "#1A1A28"
+TEXT, MUTED, SUBDUED = "#D8DCF0", "#B8BCD8", "#9397B5"
+BLUE, MINT, PURPLE, CYAN = "#4F9CFF", "#3DDC97", "#C774FF", "#2FD6E0"
+GOLD, CORAL = "#FFD166", "#FF5370"
 
 WEEK_MINUTES = 7 * 24 * 60
 
@@ -123,9 +129,9 @@ def gauge(name, percent, suffix=None, remaining=False):
         parts.append("▓" * filled + "░" * (BAR_WIDTH - filled))
     if suffix:
         parts.append(suffix)
-    color = "green"
+    color = MINT
     if percent >= WARN_AT:
-        color = "red" if percent >= DANGER_AT else "yellow"
+        color = CORAL if percent >= DANGER_AT else GOLD
     return label(" ".join(parts), color, limit=FIELD_MAX + BAR_WIDTH)
 
 
@@ -153,30 +159,30 @@ def render_field(name, state):
     if name == "directory" or name == "branch":
         cwd = (thread.get("workspace") or {}).get("cwd") or ""
         if name == "directory":
-            return label(os.path.basename(cwd.rstrip("/")) or cwd, "status-path")
+            return label(os.path.basename(cwd.rstrip("/")) or cwd, BLUE)
         branch = git_branch(cwd)
-        return label(branch and f"⎇ {branch}", "status-branch")
+        return label(branch and f"⎇ {branch}", MINT)
     if name == "model":
         model = thread.get("model") or {}
         parts = [model.get("display_name"), SHOW_EFFORT and model.get("reasoning_level")]
-        return label(" ".join(part for part in parts if part), "status-model")
+        return label(" ".join(part for part in parts if part), PURPLE)
     if name == "state":
-        return label((thread.get("agent") or {}).get("state"), "status-state")
+        return label((thread.get("agent") or {}).get("state"), CYAN)
     if name == "permissions":
         permissions = thread.get("permissions") or {}
-        return label(permissions.get("display_name"), "status-mode")
+        return label(permissions.get("display_name"), MUTED)
     if name == "version":
         version = (state.get("app") or {}).get("cli_version")
-        return label(version and f"Codex v{version}", "status-metadata")
+        return label(version and f"Codex v{version}", SUBDUED)
     if name == "thread_name":
-        return label(thread.get("name"), "status-thread", THREAD_NAME_MAX)
+        return label(thread.get("name"), TEXT, THREAD_NAME_MAX)
     if name == "context":
         context = (thread.get("usage") or {}).get("context") or {}
         tokens = number(context.get("used_tokens")) if SHOW_CONTEXT_COUNT else None
         count = None if tokens is None else compact(tokens)
         # Without a percentage there is no gauge, but the count is still useful.
         return gauge("ctx", context.get("used_percentage"), count) or label(
-            count and f"ctx {count}", "status-usage"
+            count and f"ctx {count}", MUTED
         )
     if name == "weekly":
         return weekly_gauge((state.get("account") or {}).get("rate_limits"))
@@ -187,21 +193,21 @@ def render_field(name, state):
         received = number(total.get("output_tokens"))
         if sent is None or received is None:
             return None
-        return label(f"thread {compact(sent + received)}", "status-usage")
+        return label(f"thread {compact(sent + received)}", MUTED)
     if name == "cost":
         cost = (thread.get("usage") or {}).get("cost") or {}
         usd = number(cost.get("total_cost_usd"))
-        return label(None if usd is None else f"est ${usd:.2f}", "status-usage")
+        return label(None if usd is None else f"est ${usd:.2f}", MUTED)
     return None
 
 
 def render(state):
     """Return the UI tree for this resource read's thread."""
     rows = []
-    for names in (ROW_ONE, ROW_TWO):
+    for names, background in ((ROW_ONE, SURFACE), (ROW_TWO, BACKGROUND)):
         fields = [field for name in names if (field := render_field(name, state))]
         if fields:
-            props = {"gap": 2, "rowGap": 0, "wrap": "wrap"}
+            props = {"gap": 2, "rowGap": 0, "wrap": "wrap", "background": background}
             rows.append({"type": "row", "props": props, "children": fields})
     return {"type": "col", "props": {"gap": 0}, "children": rows} if rows else None
 

@@ -45,7 +45,7 @@ As of 2026-12-23
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
-- 2026-12-23 Optional two-row Codex footer shows workspace, model, version, context and weekly usage.
+- 2026-12-23 Codex syntax highlighting and the two-row usage footer match the Neon Arcade Blue editor theme.
 - 2026-12-23 A sandboxed worker passed with cached dependencies. Its normal test hit a cache block and a fresh fetch failed.
 - 2026-12-22 Either personal lead can assign all implementation to the other family and prefer Claude Code for Opus.
 - 2026-12-19 Rex maps Cmd+H/L to Alt+H/L to match Ghostty.

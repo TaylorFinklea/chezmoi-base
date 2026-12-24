@@ -1,6 +1,8 @@
 import copy
 import json
 import os
+import plistlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -9,7 +11,16 @@ import unittest
 from pathlib import Path
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "dot_codex" / "statusline.py"
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "dot_codex" / "statusline.py"
+THEME = ROOT / "dot_codex" / "themes" / "neon-arcade-blue.tmTheme"
+ZED = json.loads((ROOT / "dot_config/zed/themes/neon-arcade-blue.json").read_text())
+STYLE = ZED["themes"][0]["style"]
+SYNTAX = {name: rule["color"] for name, rule in STYLE["syntax"].items()}
+PATH, BRANCH, MODEL = STYLE["info"], STYLE["success"], SYNTAX["keyword"]
+STATE, TEXT, MUTED = STYLE["text.accent"], STYLE["text"], STYLE["text.muted"]
+SUBDUED = SYNTAX["comment"]
+OK, WARN, DANGER = STYLE["success"], STYLE["warning"], STYLE["error"]
 STATE_KEY = "com.openai/codex-statusline-state"
 # 2100-01-05T15:20:00Z, a Tuesday far enough ahead to count as a future reset.
 WEEKLY_RESET = 4102845600
@@ -150,24 +161,30 @@ class StatuslineTest(unittest.TestCase):
             self.rows(self.state),
             [
                 [
-                    ("demo", "status-path"),
-                    ("⎇ feature/one", "status-branch"),
-                    ("Model X high", "status-model"),
-                    ("working", "status-state"),
-                    ("Fix footer", "status-thread"),
+                    ("demo", PATH),
+                    ("⎇ feature/one", BRANCH),
+                    ("Model X high", MODEL),
+                    ("working", STATE),
+                    ("Fix footer", TEXT),
                 ],
                 [
-                    ("ctx 24% ▓░░░░ 48k", "green"),
-                    ("7d 35% left ▓▓░░░ →Tue 3:20p", "yellow"),
-                    ("thread 123k", "status-usage"),
-                    ("est $1.23", "status-usage"),
-                    ("Workspace", "status-mode"),
-                    ("Codex v1.2.3", "status-metadata"),
+                    ("ctx 24% ▓░░░░ 48k", OK),
+                    ("7d 35% left ▓▓░░░ →Tue 3:20p", WARN),
+                    ("thread 123k", MUTED),
+                    ("est $1.23", MUTED),
+                    ("Workspace", MUTED),
+                    ("Codex v1.2.3", SUBDUED),
                 ],
             ],
         )
-        for row in self.tree(self.state)["children"]:
-            self.assertEqual(row["props"], {"gap": 2, "rowGap": 0, "wrap": "wrap"})
+        layout = {"gap": 2, "rowGap": 0, "wrap": "wrap"}
+        self.assertEqual(
+            [row["props"] for row in self.tree(self.state)["children"]],
+            [
+                {**layout, "background": STYLE["surface.background"]},
+                {**layout, "background": STYLE["background"]},
+            ],
+        )
 
     def test_changing_snapshots(self):
         self.rows(self.state)
@@ -181,7 +198,7 @@ class StatuslineTest(unittest.TestCase):
             [text for text, _ in identity],
             ["demo", "⎇ two", "Model X high", "ready", "x" * 23 + "…"],
         )
-        self.assertEqual(usage[-1], ("Codex v1.3.0", "status-metadata"))
+        self.assertEqual(usage[-1], ("Codex v1.3.0", SUBDUED))
 
     def test_missing_fields(self):
         for empty in ({}, {"thread": None, "account": None, "app": None}):
@@ -197,15 +214,15 @@ class StatuslineTest(unittest.TestCase):
         }
         self.assertEqual(
             self.rows(sparse),
-            [[(self.repo.parent.name, "status-path"), ("Model X", "status-model")]],
+            [[(self.repo.parent.name, PATH), ("Model X", MODEL)]],
         )
 
     def test_overage_and_colors(self):
         for percent, text, color in (
-            (0, "ctx 0% ░░░░░ 48k", "green"),
-            (50, "ctx 50% ▓▓▓░░ 48k", "yellow"),
-            (80, "ctx 80% ▓▓▓▓░ 48k", "red"),
-            (130, "ctx 130% ▓▓▓▓▓ 48k", "red"),
+            (0, "ctx 0% ░░░░░ 48k", OK),
+            (50, "ctx 50% ▓▓▓░░ 48k", WARN),
+            (80, "ctx 80% ▓▓▓▓░ 48k", DANGER),
+            (130, "ctx 130% ▓▓▓▓▓ 48k", DANGER),
         ):
             self.state["thread"]["usage"]["context"]["used_percentage"] = percent
             self.assertEqual(self.rows(self.state)[1][0], (text, color))
@@ -213,19 +230,19 @@ class StatuslineTest(unittest.TestCase):
     def test_context_count_without_percentage(self):
         context = self.state["thread"]["usage"]["context"]
         context["used_percentage"] = None
-        self.assertEqual(self.rows(self.state)[1][0], ("ctx 48k", "status-usage"))
+        self.assertEqual(self.rows(self.state)[1][0], ("ctx 48k", MUTED))
         del context["used_percentage"]
-        self.assertEqual(self.rows(self.state)[1][0], ("ctx 48k", "status-usage"))
+        self.assertEqual(self.rows(self.state)[1][0], ("ctx 48k", MUTED))
 
     def test_weekly_remaining_and_colors(self):
         for used, text, color in (
-            (0, "7d 100% left ▓▓▓▓▓", "green"),
-            (49, "7d 51% left ▓▓▓░░", "green"),
-            (50, "7d 50% left ▓▓▓░░", "yellow"),
-            (61, "7d 39% left ▓▓░░░", "yellow"),
-            (80, "7d 20% left ▓░░░░", "red"),
-            (100, "7d 0% left ░░░░░", "red"),
-            (130, "7d 0% left ░░░░░", "red"),
+            (0, "7d 100% left ▓▓▓▓▓", OK),
+            (49, "7d 51% left ▓▓▓░░", OK),
+            (50, "7d 50% left ▓▓▓░░", WARN),
+            (61, "7d 39% left ▓▓░░░", WARN),
+            (80, "7d 20% left ▓░░░░", DANGER),
+            (100, "7d 0% left ░░░░░", DANGER),
+            (130, "7d 0% left ░░░░░", DANGER),
         ):
             limits = [limit("codex", window(used, 10080))]
             self.state["account"]["rate_limits"] = limits
@@ -283,6 +300,57 @@ class StatuslineTest(unittest.TestCase):
             self.state["account"]["rate_limits"] = [limit("codex", *windows)]
             self.assertEqual(self.weekly(self.state), expected)
             self.assertFalse(any("5h" in text for text in self.usage(self.state)))
+
+
+class ThemeTest(unittest.TestCase):
+    def setUp(self):
+        self.theme = plistlib.loads(THEME.read_bytes())
+        self.globals, *self.rules = self.theme["settings"]
+
+    def test_theme_matches_zed(self):
+        self.assertEqual(self.theme["name"], ZED["themes"][0]["name"])
+        self.assertNotIn("scope", self.globals)
+        self.assertEqual(self.globals["settings"]["background"], STYLE["background"])
+        self.assertEqual(self.globals["settings"]["foreground"], STYLE["text"])
+        colors = {
+            scope.strip(): rule["settings"].get("foreground")
+            for rule in self.rules
+            for scope in rule["scope"].split(",")
+        }
+        for scope, expected in {
+            "comment": SYNTAX["comment"],
+            "keyword": SYNTAX["keyword"],
+            "keyword.operator": SYNTAX["operator"],
+            "entity.name.function": SYNTAX["function"],
+            "entity.name.type": SYNTAX["type"],
+            "entity.name.function.constructor": SYNTAX["constructor"],
+            "string": SYNTAX["string"],
+            "constant.numeric": SYNTAX["number"],
+            "constant.language": SYNTAX["boolean"],
+            "constant": SYNTAX["constant"],
+            "entity.name.tag": SYNTAX["tag"],
+            "variable": SYNTAX["variable"],
+            "variable.other.member": SYNTAX["property"],
+            "markup.inserted": STYLE["created"],
+            "markup.deleted": STYLE["deleted"],
+            "markup.changed": STYLE["modified"],
+            "invalid": STYLE["error"],
+            "codex.accent": STYLE["text.accent"],
+            "codex.secondary": STYLE["text.muted"],
+            "codex.info": STYLE["info"],
+            "codex.success": STYLE["success"],
+            "codex.warning": STYLE["warning"],
+            "codex.danger": STYLE["error"],
+        }.items():
+            with self.subTest(scope=scope):
+                self.assertEqual(colors.get(scope), expected)
+
+    def test_only_zed_colors(self):
+        palette = set(re.findall(r"#[0-9A-F]{6}\b", json.dumps(ZED)))
+        for path in (THEME, SCRIPT):
+            used = set(re.findall(r"#[0-9A-Fa-f]{6,8}\b", path.read_text()))
+            self.assertTrue(used)
+            self.assertLessEqual(used, palette, path.name)
 
 
 if __name__ == "__main__":
