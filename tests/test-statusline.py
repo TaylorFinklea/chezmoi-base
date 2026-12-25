@@ -219,8 +219,7 @@ class StatuslineTest(unittest.TestCase):
                     ["Fix footer", "~/demo "],
                 ],
                 [
-                    [" working"],
-                    ["thread 123k", "est $1.23"],
+                    [" working", "thread 123k", "est $1.23"],
                     ["Workspace", "Ask on request", "Codex v1.2.3 "],
                 ],
             ],

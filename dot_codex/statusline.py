@@ -23,8 +23,7 @@ ROW_ONE = (
     ("thread_name", "path"),
 )
 ROW_TWO = (
-    ("state",),
-    ("thread_tokens", "cost"),
+    ("state", "thread_tokens", "cost"),
     ("permissions", "approval", "version"),
 )
 GROUP_GAP, FIELD_GAP = 4, 2  # minimum columns between groups, and within one
