@@ -156,12 +156,12 @@ class StatuslineTest(unittest.TestCase):
             for row in (tree["children"] if tree else [])
         ]
 
-    def usage(self, state):
+    def bottom(self, state):
         return [text for text, _ in self.rows(state)[1]]
 
     def access(self, state):
         """Return the permissions and approval labels, which precede the version."""
-        return self.rows(state)[1][4:-1]
+        return self.rows(state)[1][3:-1]
 
     def path(self, cwd):
         self.state["thread"]["workspace"] = {"cwd": cwd}
@@ -170,7 +170,7 @@ class StatuslineTest(unittest.TestCase):
         return text
 
     def weekly(self, state):
-        return [text for text in self.usage(state) if text.startswith("7d")]
+        return [text for text, _ in self.rows(state)[0] if text.startswith("7d")]
 
     def test_discovery(self):
         info = self.request("initialize")["result"]["serverInfo"]
@@ -193,13 +193,13 @@ class StatuslineTest(unittest.TestCase):
                     ("demo", PATH),
                     ("⎇ feature/one", BRANCH),
                     ("Model X high", MODEL),
-                    ("working", STATE),
+                    ("ctx 24% ▓░░░░ 48k", OK),
+                    ("7d 35% left ▓▓░░░ →Tue 3:20p", WARN),
                     ("Fix footer", TEXT),
                     ("~/demo", PATH),
                 ],
                 [
-                    ("ctx 24% ▓░░░░ 48k", OK),
-                    ("7d 35% left ▓▓░░░ →Tue 3:20p", WARN),
+                    ("working", STATE),
                     ("thread 123k", MUTED),
                     ("est $1.23", MUTED),
                     ("Workspace", MUTED),
@@ -215,11 +215,11 @@ class StatuslineTest(unittest.TestCase):
             [
                 [
                     [" demo", "⎇ feature/one", "Model X high"],
-                    ["working"],
+                    ["ctx 24% ▓░░░░ 48k", "7d 35% left ▓▓░░░ →Tue 3:20p"],
                     ["Fix footer", "~/demo "],
                 ],
                 [
-                    [" ctx 24% ▓░░░░ 48k", "7d 35% left ▓▓░░░ →Tue 3:20p"],
+                    [" working"],
                     ["thread 123k", "est $1.23"],
                     ["Workspace", "Ask on request", "Codex v1.2.3 "],
                 ],
@@ -257,11 +257,11 @@ class StatuslineTest(unittest.TestCase):
         self.assertEqual(
             self.groups(self.state),
             [
-                [[" Model X high "]],
                 [
-                    [" ctx 48k", "7d 35% left ▓▓░░░ →Tue 3:20p"],
-                    ["Workspace", "Ask on request "],
+                    [" Model X high"],
+                    ["ctx 48k", "7d 35% left ▓▓░░░ →Tue 3:20p "],
                 ],
+                [[" Workspace", "Ask on request "]],
             ],
         )
 
@@ -272,12 +272,17 @@ class StatuslineTest(unittest.TestCase):
         changed["app"]["cli_version"] = "1.3.0"
         changed["thread"]["agent"]["state"] = "ready"
         changed["thread"]["name"] = "x" * 100
-        identity, usage = self.rows(changed)
+        top, bottom = self.rows(changed)
         self.assertEqual(
-            [text for text, _ in identity],
-            ["demo", "⎇ two", "Model X high", "ready", "x" * 23 + "…", "~/demo"],
+            [text for text, _ in top],
+            [
+                "demo", "⎇ two", "Model X high",
+                "ctx 24% ▓░░░░ 48k", "7d 35% left ▓▓░░░ →Tue 3:20p",
+                "x" * 23 + "…", "~/demo",
+            ],
         )
-        self.assertEqual(usage[-1], ("Codex v1.3.0", SUBDUED))
+        self.assertEqual(bottom[0], ("ready", STATE))
+        self.assertEqual(bottom[-1], ("Codex v1.3.0", SUBDUED))
 
     def test_missing_fields(self):
         for empty in ({}, {"thread": None, "account": None, "app": None}):
@@ -304,14 +309,14 @@ class StatuslineTest(unittest.TestCase):
             (130, "ctx 130% ▓▓▓▓▓ 48k", DANGER),
         ):
             self.state["thread"]["usage"]["context"]["used_percentage"] = percent
-            self.assertEqual(self.rows(self.state)[1][0], (text, color))
+            self.assertEqual(self.rows(self.state)[0][3], (text, color))
 
     def test_context_count_without_percentage(self):
         context = self.state["thread"]["usage"]["context"]
         context["used_percentage"] = None
-        self.assertEqual(self.rows(self.state)[1][0], ("ctx 48k", MUTED))
+        self.assertEqual(self.rows(self.state)[0][3], ("ctx 48k", MUTED))
         del context["used_percentage"]
-        self.assertEqual(self.rows(self.state)[1][0], ("ctx 48k", MUTED))
+        self.assertEqual(self.rows(self.state)[0][3], ("ctx 48k", MUTED))
 
     def test_weekly_remaining_and_colors(self):
         for used, text, color in (
@@ -325,7 +330,7 @@ class StatuslineTest(unittest.TestCase):
         ):
             limits = [limit("codex", window(used, 10080))]
             self.state["account"]["rate_limits"] = limits
-            self.assertEqual(self.rows(self.state)[1][1], (text, color))
+            self.assertEqual(self.rows(self.state)[0][4], (text, color))
 
     def test_reset_uses_local_time(self):
         for tz, expected in (
@@ -342,10 +347,10 @@ class StatuslineTest(unittest.TestCase):
         usage = self.state["thread"]["usage"]
         usage["total"] = {"total_input_tokens": 0, "output_tokens": 0}
         usage["cost"] = {"total_cost_usd": 0}
-        self.assertEqual(self.usage(self.state)[2:4], ["thread 0", "est $0.00"])
+        self.assertEqual(self.bottom(self.state)[1:3], ["thread 0", "est $0.00"])
         usage["total"] = {"total_input_tokens": 1_200_000, "output_tokens": 50_000}
         usage["cost"] = {"total_cost_usd": 12.5}
-        self.assertEqual(self.usage(self.state)[2:4], ["thread 1.2M", "est $12.50"])
+        self.assertEqual(self.bottom(self.state)[1:3], ["thread 1.2M", "est $12.50"])
         # Credits are not dollars, and a partial total would understate usage.
         for total, cost in (
             (None, None),
@@ -354,7 +359,7 @@ class StatuslineTest(unittest.TestCase):
         ):
             usage["total"], usage["cost"] = total, cost
             self.assertEqual(
-                self.usage(self.state)[2:],
+                self.bottom(self.state)[1:],
                 ["Workspace", "Ask on request", "Codex v1.2.3"],
             )
 
@@ -462,7 +467,8 @@ class StatuslineTest(unittest.TestCase):
         ):
             self.state["account"]["rate_limits"] = [limit("codex", *windows)]
             self.assertEqual(self.weekly(self.state), expected)
-            self.assertFalse(any("5h" in text for text in self.usage(self.state)))
+            for row in self.rows(self.state):
+                self.assertFalse(any("5h" in text for text, _ in row))
 
 
 class ThemeTest(unittest.TestCase):

@@ -1,8 +1,8 @@
 """Two-row Codex statusline: newline-delimited MCP over stdio, stdlib only.
 
-Row one is identity (folder, branch, model, state, thread name, path); row two
-is usage (context used, weekly allowance left, thread tokens, estimated cost),
-then permissions, approval mode and version. Each row spreads its groups of
+Row one shows the workspace and model, context and weekly gauges, then the
+thread name and path. Row two shows agent state, thread tokens and estimated
+cost, then permissions, approval mode and version. Each row spreads its groups of
 related fields across the footer. Fields without data are hidden, as are groups
 left empty. Only version 1 UI extension features are used.
 """
@@ -19,11 +19,11 @@ import time
 # Each inner tuple is one group; a group of one needs its trailing comma.
 ROW_ONE = (
     ("directory", "branch", "model"),
-    ("state",),
+    ("context", "weekly"),
     ("thread_name", "path"),
 )
 ROW_TWO = (
-    ("context", "weekly"),
+    ("state",),
     ("thread_tokens", "cost"),
     ("permissions", "approval", "version"),
 )
