@@ -1,5 +1,5 @@
 # chezmoi-base status
-As of 2026-12-23
+As of 2026-12-29
 
 ## Agent workflow
 ### [done] STATUS.md and tk standard
@@ -37,23 +37,24 @@ As of 2026-12-23
 - Basedpyright and debugging
 - Diagnostics in Insert mode
 ### [done] Shared Zed keybindings and Ruff defaults
+### [now] Zellij trial with the Rex keys and attention inbox
 
 ## Needs you
+- Try Zellij beside Rex and Herdr, then keep or drop it
 - Merge the two open PRs that remove Beads files
 - Turn on the project's auto-add rule for hearthops issues
 - Read simmersmith's new reference notes before that branch is pushed
 - Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
 
 ## Recently delivered
+- 2026-12-29 Zellij uses the Rex keys and Neon Arcade Blue, and its configuration moved from the personal overlay to base.
 - 2026-12-23 Codex syntax highlighting and the two-row usage footer match the Neon Arcade Blue editor theme.
 - 2026-12-23 A sandboxed worker passed with cached dependencies. Its normal test hit a cache block and a fresh fetch failed.
 - 2026-12-22 Either personal lead can assign all implementation to the other family and prefer Claude Code for Opus.
-- 2026-12-19 Rex maps Cmd+H/L to Alt+H/L to match Ghostty.
-- 2026-12-18 Neovim maps Cmd+H/L to adjacent open files in Normal mode.
 
 ## Not verified
+- Zellij's Cmd shortcuts in Ghostty and its Mac app
 - A sandboxed build that can fetch missing dependencies without broader permissions
 - The status board on a phone and in the light theme
-- Work Copilot CLI access, model availability and effort selection
 - Live builder preferences, provider failover and Neon as a builder
-- Work Mac: routing changes, Beads removal and shared memory
+- Work Mac: routing changes, Beads removal, shared memory, Zellij, and Copilot CLI access, models and effort

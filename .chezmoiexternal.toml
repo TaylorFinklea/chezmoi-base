@@ -39,3 +39,30 @@ url = "https://github.com/tmux-plugins/tmux-continuum.git"
 refreshPeriod = "168h"
 clone.args = ["--depth", "1"]
 pull.args = ["--ff-only"]
+
+# Zellij plugins — release .wasm binaries pinned at the version listed in the
+# URL. zellij resolves `file:` plugin locations against ~/.config/zellij/plugins/.
+[".config/zellij/plugins/zjstatus.wasm"]
+type = "file"
+url = "https://github.com/dj95/zjstatus/releases/download/v0.23.0/zjstatus.wasm"
+refreshPeriod = "720h"
+
+[".config/zellij/plugins/monocle.wasm"]
+type = "file"
+url = "https://github.com/imsnif/monocle/releases/download/v0.100.2/monocle.wasm"
+refreshPeriod = "720h"
+
+[".config/zellij/plugins/harpoon.wasm"]
+type = "file"
+url = "https://github.com/Nacho114/harpoon/releases/download/v0.3.0/harpoon.wasm"
+refreshPeriod = "720h"
+
+[".config/zellij/plugins/room.wasm"]
+type = "file"
+url = "https://github.com/rvcas/room/releases/download/v1.2.1/room.wasm"
+refreshPeriod = "720h"
+
+[".config/zellij/plugins/zellij_forgot.wasm"]
+type = "file"
+url = "https://github.com/karimould/zellij-forgot/releases/download/0.4.2/zellij_forgot.wasm"
+refreshPeriod = "720h"

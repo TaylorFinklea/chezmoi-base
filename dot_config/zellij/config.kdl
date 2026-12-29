@@ -1,0 +1,209 @@
+// Managed by chezmoi-base. Mirrors ~/.config/rex/init.lua with prefix Ctrl a.
+keybinds clear-defaults=true {
+    shared_except "tmux" "locked" {
+        bind "Ctrl a" { SwitchToMode "Tmux"; }
+    }
+    shared_except "locked" {
+        bind "Super j" "Alt j" { GoToNextTab; }
+        bind "Super k" "Alt k" { GoToPreviousTab; }
+        bind "Super Shift j" "Alt Shift j" {
+            Run "/bin/sh" "-c" "exec \"$HOME/.config/zellij/scripts/cycle-session.sh\" next" { background true; }
+        }
+        bind "Super Shift k" "Alt Shift k" {
+            Run "/bin/sh" "-c" "exec \"$HOME/.config/zellij/scripts/cycle-session.sh\" previous" { background true; }
+        }
+        bind "Super [" { GoToPreviousSession; }
+        bind "Super ]" { GoToNextSession; }
+        bind "Super s" {
+            LaunchOrFocusPlugin "session-manager" { floating true; move_to_focused_tab true; }
+        }
+        bind "Super u" { ToggleSessionCard; }
+        bind "Super h" { Write 27 104; }
+        bind "Super l" { Write 27 108; }
+    }
+    shared_except "normal" "locked" "entersearch" "renametab" "renamepane" "renamesession" {
+        bind "Enter" "Esc" { SwitchToMode "Normal"; }
+    }
+    locked {
+        bind "Ctrl g" { SwitchToMode "Normal"; }
+    }
+    tmux {
+        bind "Ctrl a" { Write 1; SwitchToMode "Normal"; }
+        bind "Ctrl g" { SwitchToMode "Locked"; }
+        bind "q" { SwitchToMode "Normal"; }
+        bind "c" { NewTab; SwitchToMode "Normal"; }
+        bind "n" { GoToNextTab; SwitchToMode "Normal"; }
+        bind "," { SwitchToMode "RenameTab"; TabNameInput 0; }
+        bind "X" { CloseTab; SwitchToMode "Normal"; }
+        bind "1" { GoToTab 1; SwitchToMode "Normal"; }
+        bind "2" { GoToTab 2; SwitchToMode "Normal"; }
+        bind "3" { GoToTab 3; SwitchToMode "Normal"; }
+        bind "4" { GoToTab 4; SwitchToMode "Normal"; }
+        bind "5" { GoToTab 5; SwitchToMode "Normal"; }
+        bind "6" { GoToTab 6; SwitchToMode "Normal"; }
+        bind "7" { GoToTab 7; SwitchToMode "Normal"; }
+        bind "8" { GoToTab 8; SwitchToMode "Normal"; }
+        bind "9" { GoToTab 9; SwitchToMode "Normal"; }
+
+        bind "%" "v" { NewPane "Right"; SwitchToMode "Normal"; }
+        bind "\"" "-" { NewPane "Down"; SwitchToMode "Normal"; }
+        bind "z" { ToggleFocusFullscreen; SwitchToMode "Normal"; }
+        bind "[" { SwitchToMode "Scroll"; }
+        bind "x" { CloseFocus; SwitchToMode "Normal"; }
+        bind "Space" { NextSwapLayout; SwitchToMode "Normal"; }
+        bind "h" { MoveFocus "Left"; SwitchToMode "Normal"; }
+        bind "j" { MoveFocus "Down"; SwitchToMode "Normal"; }
+        bind "k" { MoveFocus "Up"; SwitchToMode "Normal"; }
+        bind "l" { MoveFocus "Right"; SwitchToMode "Normal"; }
+        bind "Tab" { FocusNextPane; SwitchToMode "Normal"; }
+        bind "Shift Tab" { FocusPreviousPane; SwitchToMode "Normal"; }
+
+        bind "s" "w" "N" {
+            LaunchOrFocusPlugin "session-manager" { floating true; move_to_focused_tab true; }
+            SwitchToMode "Normal"
+        }
+        bind "R" { SwitchToMode "RenameSession"; SessionNameInput 0; }
+        bind "p" {
+            Run "/bin/sh" "-c" "exec \"$HOME/.config/zellij/scripts/github-prs.sh\"" {
+                floating true
+                x "5%"
+                y "5%"
+                width "90%"
+                height "90%"
+                close_on_exit true
+                name "GitHub Pull Requests"
+            }
+            SwitchToMode "Normal"
+        }
+        bind "a" {
+            Run "/bin/sh" "-c" "exec \"$HOME/.config/zellij/scripts/toggle-codex.sh\"" { background true; }
+            SwitchToMode "Normal"
+        }
+        bind "i" { ToggleSessionCard; SwitchToMode "Normal"; }
+        bind "u" { GoToNextAttention; SwitchToMode "Normal"; }
+        bind "r" { SwitchToMode "Resize"; }
+        bind "d" { SwitchToMode "Normal"; Detach; }
+        bind "f" { ToggleFloatingPanes; SwitchToMode "Normal"; }
+        bind "e" { TogglePaneEmbedOrFloating; SwitchToMode "Normal"; }
+        bind "/" "?" { LaunchOrFocusPlugin "zellij-forgot" { floating true; }; SwitchToMode "Normal"; }
+        bind "m" { LaunchOrFocusPlugin "monocle" { floating true; }; SwitchToMode "Normal"; }
+        bind "'" { LaunchOrFocusPlugin "harpoon" { floating true; }; SwitchToMode "Normal"; }
+        bind "t" { LaunchOrFocusPlugin "room" { floating true; }; SwitchToMode "Normal"; }
+        bind "g" { LaunchOrFocusPlugin "plugin-manager" { floating true; }; SwitchToMode "Normal"; }
+    }
+
+    resize {
+        bind "h" "Left"  { Resize "Increase Left"; }
+        bind "j" "Down"  { Resize "Increase Down"; }
+        bind "k" "Up"    { Resize "Increase Up"; }
+        bind "l" "Right" { Resize "Increase Right"; }
+        bind "H" { Resize "Decrease Left"; }
+        bind "J" { Resize "Decrease Down"; }
+        bind "K" { Resize "Decrease Up"; }
+        bind "L" { Resize "Decrease Right"; }
+        bind "=" "+" { Resize "Increase"; }
+        bind "-" { Resize "Decrease"; }
+        bind "z" { ToggleFocusFullscreen; SwitchToMode "Normal"; }
+    }
+
+    scroll {
+        bind "j" "Down"  { ScrollDown; }
+        bind "k" "Up"    { ScrollUp; }
+        bind "d" { HalfPageScrollDown; }
+        bind "u" { HalfPageScrollUp; }
+        bind "PageDown" { PageScrollDown; }
+        bind "PageUp"   { PageScrollUp; }
+        bind "g" { ScrollToTop; }
+        bind "G" { ScrollToBottom; }
+        bind "e" { EditScrollback; SwitchToMode "Normal"; }
+        bind "[" { ScrollToPreviousPrompt; }
+        bind "]" { ScrollToNextPrompt; }
+        bind "m" { SelectCommandAtScrollPosition; }
+        bind "c" { CopyLastCommandOutput; SwitchToMode "Normal"; }
+        bind "y" { Copy; }
+        bind "/" { SwitchToMode "EnterSearch"; SearchInput 0; }
+    }
+
+    search {
+        bind "j" "Down"  { ScrollDown; }
+        bind "k" "Up"    { ScrollUp; }
+        bind "d" { HalfPageScrollDown; }
+        bind "u" { HalfPageScrollUp; }
+        bind "n" { Search "down"; }
+        bind "N" { Search "up"; }
+        bind "c" { SearchToggleOption "CaseSensitivity"; }
+        bind "w" { SearchToggleOption "Wrap"; }
+        bind "o" { SearchToggleOption "WholeWord"; }
+    }
+
+    entersearch {
+        bind "Esc" { SwitchToMode "Scroll"; }
+        bind "Enter" { SwitchToMode "Search"; }
+    }
+
+    renametab {
+        bind "Enter" { SwitchToMode "Normal"; }
+        bind "Esc" { UndoRenameTab; SwitchToMode "Normal"; }
+    }
+    renamepane {
+        bind "Enter" { SwitchToMode "Normal"; }
+        bind "Esc" { UndoRenamePane; SwitchToMode "Normal"; }
+    }
+    renamesession {
+        bind "Enter" { SwitchToMode "Normal"; }
+        bind "Esc" { UndoRenameSession; SwitchToMode "Normal"; }
+    }
+}
+
+plugins {
+    monocle location="file:~/.config/zellij/plugins/monocle.wasm"
+    harpoon location="file:~/.config/zellij/plugins/harpoon.wasm"
+    room location="file:~/.config/zellij/plugins/room.wasm"
+    zellij-forgot location="file:~/.config/zellij/plugins/zellij_forgot.wasm"
+    zjstatus location="file:~/.config/zellij/plugins/zjstatus.wasm"
+}
+
+// Agent hooks for Herdr and Rex would otherwise report the outer pane when Zellij is launched from one.
+env {
+    HERDR_ENV ""
+    REX_BLOCK ""
+}
+
+theme "neon-arcade-blue"
+default_layout "default"
+default_shell "/opt/homebrew/bin/fish"
+pane_frames true
+pane_frame_style "titles"
+mouse_mode true
+copy_command "pbcopy"
+copy_on_select true
+scroll_buffer_size 100000
+session_serialization true
+serialization_interval 15
+stacked_resize true
+show_startup_tips false
+show_release_notes false
+show_setup_screen false
+on_force_close "detach"
+web_server false
+
+attention {
+    tray_badge_colors {
+        needs_you "#FFD166"
+        failed "#FF5370"
+        done "#3DDC97"
+        working "#4F9CFF"
+        quiet "#9397B5"
+        new_output "#2FD6E0"
+    }
+}
+
+terminal {
+    font "FiraCode Nerd Font"
+    macos_option_as_alt "both"
+    theme {
+        foreground "#D8DCF0"
+        background "#0D0D15"
+        cursor "#2FD6E0"
+    }
+}

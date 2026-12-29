@@ -477,3 +477,11 @@ regression-test task, and a write outside the workspace was denied.
 Network-dependent work remains unproven, and there is no standing
 authorization to repeat the pilot. The default stays `danger-full-access`.
 Revisit on 2027-03-15 or if a dispatch runs at the wrong effort.
+
+## [2026-12-29] Zellij configuration belongs to base
+
+The owner moved Zellij from the personal overlay to base, as with Rex and
+tmux, so every machine gets the same configuration. Rex stays the source for
+its keys. The configuration clears `HERDR_ENV` and `REX_BLOCK` inside Zellij
+because the Herdr and Rex agent hooks would otherwise report the outer pane.
+Revisit if the trial ends without adopting Zellij.

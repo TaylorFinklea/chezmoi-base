@@ -1,0 +1,34 @@
+layout {
+    pane size=1 borderless=true {
+        plugin location="zjstatus" {
+            format_left   "{mode}{tabs}"
+            format_center "{notifications}"
+            format_right  "#[bg=#0D0D15,fg=#2C2C4A]#[bg=#2C2C4A,fg=#D8DCF0,bold] {session} #[bg=#2C2C4A,fg=#4F9CFF]#[bg=#4F9CFF,fg=#0D0D15,bold]{datetime}"
+            format_space  "#[bg=#0D0D15]"
+
+            mode_normal       "#[bg=#4F9CFF,fg=#0D0D15,bold] ZELLIJ #[bg=#0D0D15,fg=#4F9CFF]"
+            mode_tmux         "#[bg=#FF7A92,fg=#0D0D15,bold] TMUX #[bg=#0D0D15,fg=#FF7A92]"
+            mode_locked       "#[bg=#B8BCD8,fg=#0D0D15,bold] LOCKED "
+            mode_resize       "#[bg=#FFD166,fg=#0D0D15,bold] RESIZE "
+            mode_scroll       "#[bg=#3DDC97,fg=#0D0D15,bold] SCROLL "
+            mode_search       "#[bg=#3DDC97,fg=#0D0D15,bold] SEARCH "
+            mode_enter_search "#[bg=#3DDC97,fg=#0D0D15,bold] SEARCH: "
+            mode_rename_tab   "#[bg=#C774FF,fg=#0D0D15,bold] RENAME "
+            mode_rename_pane  "#[bg=#C774FF,fg=#0D0D15,bold] RENAME "
+
+            tab_normal    "#[bg=#0D0D15,fg=#B8BCD8] {index}:{name} "
+            tab_active    "#[bg=#2FD6E0,fg=#0D0D15,bold] {index}:{name} "
+            tab_separator "#[bg=#0D0D15,fg=#5C5E78]│"
+
+            datetime          " {format} "
+            datetime_format   "%a %H:%M"
+            datetime_timezone "America/New_York"
+        }
+    }
+    pane stacked=true {
+        pane
+        pane
+        pane
+        pane
+    }
+}
