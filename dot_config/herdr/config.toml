@@ -73,10 +73,21 @@ width = "90%"
 height = "90%"
 command = '''/bin/sh -c 'lark="$HOME/git/larkline/tui/bin/lark"; [ -x "$lark" ] && exec "$lark" herdr; echo "Larkline is not built yet: $lark is missing. Press Enter to close."; read -r reply' '''
 
+[[keys.command]]
+key = "prefix+u"
+type = "shell"
+description = "show only active agents"
+command = 'exec "$HOME/.config/herdr/scripts/toggle-active-agents.py"'
+
 [ui]
+# Blocked first, then done but not looked at, working, and already seen.
+agent_panel_sort = "priority"
 sidebar_collapsed_mode = "compact"
 show_agent_labels_on_pane_borders = true
 status_indicators = "dots"
+
+[ui.sidebar.agents]
+rows = [["state_icon", "terminal_title_stripped"], ["workspace", "state_text"]]
 
 # Link scripts/herdr-pr-counts for totals and install JJLiebig/herdr-plugins/github-tools for branch PRs.
 [ui.sidebar.spaces]
