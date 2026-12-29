@@ -1,0 +1,9 @@
+prSections:
+  - title: Open
+    filters: 'is:open'
+  - title: Merged (14d)
+    filters: 'is:merged merged:>={{ nowModify "-14d" }}'
+  - title: Review requested
+    filters: 'is:open review-requested:@me'
+  - title: Mine
+    filters: 'is:open author:@me'

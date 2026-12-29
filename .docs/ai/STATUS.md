@@ -44,17 +44,17 @@ As of 2026-12-29
 - Merge the two open PRs that remove Beads files
 - Turn on the project's auto-add rule for hearthops issues
 - Read simmersmith's new reference notes before that branch is pushed
-- Install tk and Harness Deck 0.2.19 on the work Mac, then apply there
+- Install tk and Harness Deck 0.2.19 on the work Mac, then run the first sync there interactively to accept Herdr
 
 ## Recently delivered
+- 2026-12-29 Base shares Herdr and Herdr Ask with personal and work Macs again.
 - 2026-12-29 Zellij uses the Rex keys and Neon Arcade Blue, and its configuration moved from the personal overlay to base.
 - 2026-12-23 Codex syntax highlighting and the two-row usage footer match the Neon Arcade Blue editor theme.
 - 2026-12-23 A sandboxed worker passed with cached dependencies. Its normal test hit a cache block and a fresh fetch failed.
-- 2026-12-22 Either personal lead can assign all implementation to the other family and prefer Claude Code for Opus.
 
 ## Not verified
 - Zellij's Cmd shortcuts in Ghostty and its Mac app
 - A sandboxed build that can fetch missing dependencies without broader permissions
 - The status board on a phone and in the light theme
 - Live builder preferences, provider failover and Neon as a builder
-- Work Mac: routing changes, Beads removal, shared memory, Zellij, and Copilot CLI access, models and effort
+- Work Mac: routing changes, Beads removal, shared memory, Herdr, Zellij, and Copilot CLI access, models and effort

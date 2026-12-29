@@ -1,0 +1,28 @@
+version = 1
+default_mode = "command"
+default_backend = "codex"
+default_shell = "auto"
+
+[ui]
+close_after_insert = true
+popup_width = "80%"
+popup_height = "70%"
+stream = true
+
+[context]
+attach_output_automatically = false
+default_output_lines = 120
+max_output_bytes = 131072
+
+[history]
+# Persist per-mode prompt history (↑/↓ recall) across popup sessions. This
+# writes your prompts (not responses) to an owner-only file in the state dir —
+# a deliberate opt-in past herdr-ask's ephemeral-by-default posture.
+persist = true
+max_entries = 500
+
+[backends.codex]
+kind = "process"
+adapter = "codex"
+model = "auto"
+timeout_seconds = 60

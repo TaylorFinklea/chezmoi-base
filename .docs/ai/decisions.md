@@ -485,3 +485,14 @@ tmux, so every machine gets the same configuration. Rex stays the source for
 its keys. The configuration clears `HERDR_ENV` and `REX_BLOCK` inside Zellij
 because the Herdr and Rex agent hooks would otherwise report the outer pane.
 Revisit if the trial ends without adopting Zellij.
+
+## [2026-12-29] Base owns Herdr again
+
+The owner wants Herdr on every Mac, which reverses the 2026-10-01 retirement.
+Base owns the Herdr and Herdr Ask configuration, the Herdr Ask installer, the
+pull request popup, and the Claude Code and Codex hook scripts. Each overlay
+still registers those hooks, because the settings files that call them differ.
+The hook scripts are verbatim installer output: after a Herdr upgrade, run
+`herdr integration install <agent>` and copy the new script here. OpenCode's
+Herdr plugin stays in the work overlay. Mobile hooks stay personal-only.
+Revisit if a work Mac cannot install Herdr.
