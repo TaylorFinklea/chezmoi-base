@@ -5,8 +5,31 @@ onboarding = false
 # Reload after editing: `herdr server reload-config`.
 # Print full default schema: `herdr --default-config`.
 
+# Neon Arcade Blue. Herdr has no theme files, so every color token is overridden
+# on a built-in base. sidebar_bg stays unset to keep the terminal background.
 [theme]
 name = "tokyo-night"
+
+[theme.custom]
+accent = "#2FD6E0"
+panel_bg = "#0D0D15"
+active_row_bg = "#1A1A28"
+selection_bg = "#2C2C4A"
+surface0 = "#1A1A28"
+surface1 = "#2C2C4A"
+surface_dim = "#2C2C4A"
+# Also colors inactive tab labels and sidebar details, so keep it readable.
+overlay0 = "#9397B5"
+overlay1 = "#B8BCD8"
+text = "#D8DCF0"
+subtext0 = "#B8BCD8"
+mauve = "#C774FF"
+green = "#3DDC97"
+yellow = "#FFD166"
+red = "#FF5370"
+blue = "#4F9CFF"
+teal = "#2FD6E0"
+peach = "#FF7A92"
 
 [terminal]
 default_shell = "/opt/homebrew/bin/fish"
