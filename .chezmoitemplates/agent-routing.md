@@ -95,7 +95,18 @@ For roadmaps and large planned features, even in one milestone, give that same r
 - If a required review cannot be filled, the change stays uncommitted and is reported as blocked. The lead tells the user whenever a change was committed without a cross-family review.
 - Ask reviewers for findings only. The lead verifies each finding against source and adopts it or rejects it with a one-line reason, and reports both to the user. Run one round; re-review only after material fixes.
 
-### Advisor
+{{ if eq $role "personal" }}### Acceptance review
+
+On trial through 2027-01-31. Diff review asks whether the change is sound. Acceptance review asks whether the user got what they asked for. Neither replaces the other.
+
+- Before starting a new feature, a milestone, or designs and mockups for the user to choose from, if the result will open in a browser, write 3–5 "It's done when" lines from the user's own words, including what they ruled out. Show them and carry on without waiting. Only the user may change what they mean. If the request was relayed, get the user's exact words or say they are missing. Fixes, refactors, research, other one-off tasks and work a browser cannot show get no list and no acceptance review.
+- Work with a list gets one acceptance review before the user sees the result or hears it is done, after any diff review. Use a fresh Standard session from the lead's own family through its native agent, ignoring the Anthropic route preference and the commands under Dispatching: `acceptance-reviewer` in Claude Code, or `acceptance_reviewer` in Codex with `fork_turns="none"` so it sees none of this conversation.
+- Start the product with safe test data. Send only the assignment line, the user's exact request and corrections, any reference images or links they gave as addresses a browser can open, the list, the address to open, the screen size and what the reviewer may do. Never send source, diffs, plans, check results, your own summary or navigation hints.
+- Anything the reviewer cannot see or try comes back as "couldn't test", which never counts as a pass.
+- Check each failure yourself, fix it within scope and rerun once. If it still fails, show the user the result with the failures first. Always tell the user what could not be tested.
+- Add one line per review to `~/.agents/acceptance-reviews.md`: date, project, verdict, real misses caught, false alarms and minutes. Add any miss the user finds later.
+
+{{ end }}### Advisor
 
 Separately from lead selection, the lead may propose Fable 5.2 for the hardest architecture problems (Fable at medium) or to escalate a risky diff review (Fable at high), and uses it only after the user approves that use.{{ if eq $role "personal" }} Fable uses the Claude Code subscription.{{ end }}
 

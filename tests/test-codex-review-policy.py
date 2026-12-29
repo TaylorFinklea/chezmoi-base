@@ -10,6 +10,7 @@ CODEX = ROOT / "dot_codex" / "AGENTS.md.tmpl"
 OPENCODE = ROOT / "dot_config" / "opencode" / "AGENTS.md.tmpl"
 ROUTING = ROOT / ".chezmoitemplates" / "agent-routing.md"
 AGENTS = ROOT / "dot_codex" / "agents"
+CLAUDE_REVIEWER = ROOT / "dot_claude" / "agents" / "acceptance-reviewer.md"
 BEGIN = "<!-- agent-routing:begin -->"
 END = "<!-- agent-routing:end -->"
 RETIRED = ("gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "worker_sol")
@@ -317,6 +318,7 @@ class CodexReviewPolicyTests(unittest.TestCase):
             self.assertEqual(agent["name"], path.stem)
             roles[path.stem] = (agent["model"], agent["model_reasoning_effort"], agent["sandbox_mode"])
         self.assertEqual(roles, {
+            "acceptance_reviewer": ("gpt-6.3-astra", "medium", "read-only"),
             "explorer": ("gpt-6-luna", "medium", "danger-full-access"),
             "planner": ("gpt-6.3-astra", "xhigh", "danger-full-access"),
             "reviewer": ("gpt-6.3-astra", "high", "danger-full-access"),
@@ -361,6 +363,45 @@ class CodexReviewPolicyTests(unittest.TestCase):
         self.assertNotIn("retry a failed Standard task", hard_instructions)
         self.assertIn("without trying another model", hard["developer_instructions"])
 
+
+    def test_acceptance_review_trial(self):
+        personal = self.render("personal", ROUTING)
+        section = personal[personal.index("### Acceptance review") : personal.index("### Advisor")]
+        for sentence in (
+            "On trial through 2027-01-31.",
+            "or designs and mockups for the user to choose from",
+            "Only the user may change what they mean.",
+            "get no list and no acceptance review.",
+            "if the result will open in a browser",
+            "Use a fresh Standard session from the lead's own family through its native agent, "
+            "ignoring the Anthropic route preference and the commands under Dispatching",
+            "`acceptance_reviewer` in Codex with `fork_turns=\"none\"`",
+            "Never send source, diffs, plans, check results, your own summary or navigation hints.",
+            '"couldn\'t test", which never counts as a pass.',
+        ):
+            self.assertIn(sentence, section)
+        work = self.render("work", ROUTING)
+        self.assertNotIn("Acceptance review", work)
+        self.assertIn("\n\n### Advisor\n", work)
+        for role, ignored in (("personal", False), ("work", True)):
+            targets = self.render(role, ROOT / ".chezmoiignore").splitlines()
+            for target in (".claude/agents/acceptance-reviewer.md", ".codex/agents/acceptance_reviewer.toml"):
+                self.assertEqual(target in targets, ignored, (role, target))
+
+    def test_acceptance_reviewer_sees_only_the_product(self):
+        _, frontmatter, body = CLAUDE_REVIEWER.read_text().split("---\n", 2)
+        fields = dict(line.split(": ", 1) for line in frontmatter.splitlines())
+        self.assertEqual((fields["name"], fields["model"], fields["effort"], fields["omitClaudeMd"]),
+                         ("acceptance-reviewer", "opus", "medium", "true"))
+        tools = fields["tools"].split(", ")
+        self.assertIn("mcp__chrome-devtools__take_screenshot", tools)
+        for tool in tools:
+            self.assertRegex(tool, r"^mcp__chrome-devtools__")
+            self.assertNotRegex(tool, r"script|network|console|upload|\*")
+        codex = tomllib.loads((AGENTS / "acceptance_reviewer.toml").read_text())
+        self.assertEqual(codex["developer_instructions"].strip(), body.strip())
+        self.assertIn("Judge anything visual from screenshots", body)
+        self.assertEqual(codex["features"], dict.fromkeys(("shell_tool", "apps", "plugins", "memories"), False))
 
     def test_beads_rule(self):
         bullet = (

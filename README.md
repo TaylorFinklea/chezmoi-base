@@ -18,6 +18,12 @@ set what a role may do. Permission, authentication, and tool blockers go to the
 lead without model escalation. Native goals track approved work, while
 repository-specific `AGENTS.md` files remain separate.
 
+On personal Macs, base also owns the acceptance reviewer for both harnesses:
+`~/.claude/agents/acceptance-reviewer.md` and
+`~/.codex/agents/acceptance_reviewer.toml`. It checks finished work in a browser
+against the user's request, without shell access. Keep both instruction bodies
+identical.
+
 Codex owns its `config.toml`, plugins, connections, permissions, and runtime
 state. Those files are not copied between machines or managed by base.
 

@@ -23,6 +23,8 @@ As of 2026-12-29
 ### [done] Shared memory for every harness
 - One MEMORY.md per machine and one per project, read by every harness
 - Agents keep them current as a best effort; built-in memory stays on
+### [now] Acceptance review trial
+- A codeless check of features and designs against your words, on personal Macs through January 31
 ### [done] Codex and Claude Code leadership
 - Personal Macs can use Codex or Claude Code, with Sol or Fable by request
 - On work Macs Codex leads and Copilot CLI runs approved Claude assignments
@@ -34,8 +36,7 @@ As of 2026-12-29
 
 ## Editors
 ### [done] Neovim Python setup
-- Basedpyright and debugging
-- Diagnostics in Insert mode
+- Basedpyright, debugging and diagnostics in Insert mode
 ### [done] Shared Zed keybindings and Ruff defaults
 ### [now] Zellij trial with the Rex keys and attention inbox
 
@@ -47,10 +48,8 @@ As of 2026-12-29
 - Install tk and Harness Deck 0.2.19 on the work Mac, then run the first sync there interactively to accept Herdr
 
 ## Recently delivered
-- 2026-12-29 Base shares Herdr and Herdr Ask with personal and work Macs again.
-- 2026-12-29 Zellij uses the Rex keys and Neon Arcade Blue, and its configuration moved from the personal overlay to base.
+- 2026-12-29 Base shares Herdr, Herdr Ask and Zellij with every Mac. Zellij uses the Rex keys and Neon Arcade Blue.
 - 2026-12-23 Codex syntax highlighting and the two-row usage footer match the Neon Arcade Blue editor theme.
-- 2026-12-23 A sandboxed worker passed with cached dependencies. Its normal test hit a cache block and a fresh fetch failed.
 
 ## Not verified
 - Zellij's Cmd shortcuts in Ghostty and its Mac app

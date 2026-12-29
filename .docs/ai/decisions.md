@@ -496,3 +496,31 @@ The hook scripts are verbatim installer output: after a Herdr upgrade, run
 `herdr integration install <agent>` and copy the new script here. OpenCode's
 Herdr plugin stays in the work overlay. Mobile hooks stay personal-only.
 Revisit if a work Mac cannot install Herdr.
+
+## [2026-12-29] Acceptance review trial on personal Macs
+
+**Decision**: New features, milestones and designs that open in a browser get
+3–5 "It's done when" lines from the owner's words before work starts, and one
+acceptance review before the owner sees the result. A fresh native agent from
+the lead's own family uses the product without seeing code. One-off tasks are
+exempt. The owner approved this freeze exception and chose the lead's family.
+
+**Recorded failure**: Two design rounds in one week broke the owner's stated
+wants. One asked for a restrained Linear-like look and included an editorial
+page. The other ruled out painted effects and got effects that looked drawn on.
+Both requests had been relayed by another session, and the diff review does not
+look at the product.
+
+**Evidence**: Three replays of those rounds and a later accepted one, using
+only the original requests. The Claude reviewer failed both rejected rounds
+every time. The Codex reviewer failed one and never flagged the drawn-on
+effects. Neither failed the accepted round. Reviews took 2 to 9 minutes. The
+wording was tuned on these same rounds, so this is not independent proof.
+
+**Limits**: Claude's reviewer has browser tools only. Codex's has no shell, but
+inherits the parent's other tools, including one that runs code, so there the
+rule against reading code is partly an instruction. Chrome DevTools is used
+because Safari's server saves screenshots to files the reviewer cannot open.
+
+**Revisit**: 2027-01-31 or ten reviews. Keep it if it caught at least two real
+misses. Otherwise narrow or remove it.

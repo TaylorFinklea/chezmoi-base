@@ -28,3 +28,8 @@ ai-scratch/**
 .pi
 .pi/**
 {{- end }}
+{{- if ne (toString (index .chezmoi.config.data "machine_role")) "personal" }}
+# The acceptance review trial runs on personal Macs only.
+.claude/agents/acceptance-reviewer.md
+.codex/agents/acceptance_reviewer.toml
+{{- end }}
