@@ -48,6 +48,7 @@ As of 2026-12-29
 - Install tk and Harness Deck 0.2.19 on the work Mac, then run the first sync there interactively to accept Herdr
 
 ## Recently delivered
+- 2026-12-29 Herdr joins the Neon Arcade Blue theme in the shared configuration.
 - 2026-12-29 Base shares Herdr, Herdr Ask and Zellij with every Mac. Zellij uses the Rex keys and Neon Arcade Blue.
 - 2026-12-23 Codex syntax highlighting and the two-row usage footer match the Neon Arcade Blue editor theme.
 
