@@ -87,6 +87,18 @@ keybinds clear-defaults=true {
         bind "e" { TogglePaneEmbedOrFloating; SwitchToMode "Normal"; }
         bind "/" "?" { LaunchOrFocusPlugin "zellij-forgot" { floating true; }; SwitchToMode "Normal"; }
         bind "m" { LaunchOrFocusPlugin "monocle" { floating true; }; SwitchToMode "Normal"; }
+        bind "M" {
+            Run "/bin/sh" "-c" "lark=\"$HOME/git/larkline/tui/bin/lark\"; [ -x \"$lark\" ] && exec \"$lark\" zellij; echo \"Larkline is not built yet: $lark is missing. Press Enter to close.\"; read -r reply" {
+                floating true
+                x "5%"
+                y "5%"
+                width "90%"
+                height "90%"
+                close_on_exit true
+                name "Larkline"
+            }
+            SwitchToMode "Normal"
+        }
         bind "'" { LaunchOrFocusPlugin "harpoon" { floating true; }; SwitchToMode "Normal"; }
         bind "t" { LaunchOrFocusPlugin "room" { floating true; }; SwitchToMode "Normal"; }
         bind "g" { LaunchOrFocusPlugin "plugin-manager" { floating true; }; SwitchToMode "Normal"; }

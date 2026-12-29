@@ -65,6 +65,14 @@ width = "90%"
 height = "90%"
 command = '''/bin/sh -c 'unset GH_REPO; repo=$(GH_PROMPT_DISABLED=1 gh repo view --json nameWithOwner -q .nameWithOwner) && [ -n "$repo" ] && exec env GH_REPO="$repo" gh dash --config "$HOME/.config/gh-dash/herdr.yml"; echo "Cannot open PRs here. Press Enter to close."; read -r reply' '''
 
+[[keys.command]]
+key = "prefix+shift+m"
+type = "popup"
+description = "Larkline"
+width = "90%"
+height = "90%"
+command = '''/bin/sh -c 'lark="$HOME/git/larkline/tui/bin/lark"; [ -x "$lark" ] && exec "$lark" herdr; echo "Larkline is not built yet: $lark is missing. Press Enter to close."; read -r reply' '''
+
 [ui]
 sidebar_collapsed_mode = "compact"
 show_agent_labels_on_pane_borders = true
