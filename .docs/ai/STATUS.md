@@ -1,5 +1,5 @@
 # chezmoi-base status
-As of 2026-12-29
+As of 2026-12-30
 
 ## Agent workflow
 ### [done] STATUS.md and tk standard
@@ -48,8 +48,8 @@ As of 2026-12-29
 - Install tk and Harness Deck 0.2.19 on the work Mac, then run the first sync there interactively to accept Herdr
 
 ## Recently delivered
-- 2026-12-29 Herdr joins the Neon Arcade Blue theme and sorts agents by activity; prefix U shows recent ones.
-- 2026-12-29 Base shares Herdr, Herdr Ask and Zellij with every Mac. Zellij uses the Rex keys and Neon Arcade Blue.
+- 2026-12-30 Herdr tabs name their agent and task; agents sort by activity and prefix U shows recent ones.
+- 2026-12-29 Base shares Herdr, Herdr Ask and Zellij with every Mac. Zellij uses the Rex keys; both use Neon Arcade Blue.
 - 2026-12-23 Codex syntax highlighting and the two-row usage footer match the Neon Arcade Blue editor theme.
 
 ## Not verified

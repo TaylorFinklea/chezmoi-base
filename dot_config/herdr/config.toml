@@ -82,12 +82,16 @@ command = 'exec "$HOME/.config/herdr/scripts/toggle-active-agents.py"'
 [ui]
 # Blocked first, then done but not looked at, working, and already seen.
 agent_panel_sort = "priority"
+# Auto Title names tabs. Its first run renames every tab; after that it leaves alone any tab you name.
+# Install: `herdr plugin install kryptamine/herdr-auto-title --ref v0.27.0`
+# Start without restarting Herdr: `herdr plugin action invoke herdr.auto-title.restart`
+prompt_new_tab_name = false
 sidebar_collapsed_mode = "compact"
 show_agent_labels_on_pane_borders = true
 status_indicators = "dots"
 
 [ui.sidebar.agents]
-rows = [["state_icon", "terminal_title_stripped"], ["workspace", "state_text"]]
+rows = [["state_icon", "terminal_title_stripped"], ["agent", "workspace"]]
 
 # Link scripts/herdr-pr-counts for totals and install JJLiebig/herdr-plugins/github-tools for branch PRs.
 [ui.sidebar.spaces]
