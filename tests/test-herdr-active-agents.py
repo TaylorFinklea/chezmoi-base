@@ -80,14 +80,15 @@ class ToggleTest(unittest.TestCase):
         fake = self.herdr()
         self.assertEqual(self.toggle().returncode, 0)
         view = fake.view or {}
-        self.assertEqual(view["filter"]["values"], ["blocked", "done", "working"])
+        self.assertEqual(view["filter"]["values"], ["blocked", "done", "idle"])
+        self.assertEqual(view["sort"], [{"field": "state_change_seq", "order": "desc"}])
         self.assertEqual(self.toggle().returncode, 0)
         self.assertIsNone(fake.view)
 
     def test_replaces_a_view_from_another_tool(self):
         fake = self.herdr(view={"source": "other:tool"})
         self.assertEqual(self.toggle().returncode, 0)
-        self.assertEqual((fake.view or {}).get("label"), "active")
+        self.assertEqual((fake.view or {}).get("label"), "recent")
 
     def test_reports_failures(self):
         self.assertNotEqual(self.toggle().returncode, 0)

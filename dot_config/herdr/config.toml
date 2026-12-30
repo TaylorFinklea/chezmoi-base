@@ -76,7 +76,7 @@ command = '''/bin/sh -c 'lark="$HOME/git/larkline/tui/bin/lark"; [ -x "$lark" ] 
 [[keys.command]]
 key = "prefix+u"
 type = "shell"
-description = "show only active agents"
+description = "waiting and finished agents, newest first"
 command = 'exec "$HOME/.config/herdr/scripts/toggle-active-agents.py"'
 
 [ui]

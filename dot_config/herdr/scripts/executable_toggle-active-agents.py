@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Toggle Herdr's agent list between every agent and the active ones.
+"""Toggle Herdr's agent list between every agent and the recent activity.
 
-Active means blocked, working, or done but not looked at yet. The view lives in
-the Herdr server, so a server restart shows every agent again.
+Recent activity is every agent that is waiting for you or has finished, newest
+change first. Herdr calls a finished agent "done" until you look at it and "idle"
+after that; both stay, so opening one does not move it. Agents that were opened
+but never used are idle too, and Herdr's filters cannot leave them out. The view
+lives in the Herdr server, so a server restart shows every agent again.
 """
 
 import json
@@ -13,12 +16,9 @@ import sys
 SOURCE = "dotfiles:active-agents"
 VIEW = {
     "source": SOURCE,
-    "label": "active",
-    "filter": {"op": "in", "field": "status", "values": ["blocked", "done", "working"]},
-    "sort": [
-        {"field": "attention", "order": "desc"},
-        {"field": "state_change_seq", "order": "desc"},
-    ],
+    "label": "recent",
+    "filter": {"op": "in", "field": "status", "values": ["blocked", "done", "idle"]},
+    "sort": [{"field": "state_change_seq", "order": "desc"}],
 }
 
 
