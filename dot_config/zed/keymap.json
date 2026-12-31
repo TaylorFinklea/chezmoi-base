@@ -21,6 +21,8 @@
   {
     "context": "Editor && vim_mode == normal && !menu",
     "bindings": {
+      "cmd-h": "pane::ActivatePreviousItem",
+      "cmd-l": "pane::ActivateNextItem",
       "space e": "project_panel::ToggleFocus",
       "space shift-e": "project_panel::Toggle",
       "space f f": "file_finder::Toggle",
