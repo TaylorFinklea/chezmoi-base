@@ -41,7 +41,6 @@ As of 2026-12-31
 ### [now] Zellij trial with the Rex keys and attention inbox
 
 ## Needs you
-- Restart open Codex and Claude Code sessions; until then their Chrome still opens a window
 - Try Zellij beside Rex and Herdr, then keep or drop it
 - Merge the two open PRs that remove Beads files
 - Turn on the project's auto-add rule for hearthops issues
@@ -49,15 +48,13 @@ As of 2026-12-31
 - Install tk and Harness Deck 0.2.19 on the work Mac, then run the first sync there interactively to accept Herdr
 
 ## Recently delivered
-- 2026-12-31 Agents on this Mac test in headless Chrome without taking focus, and open Safari or visible Chrome only when you are needed.
+- 2026-12-31 Agents here test in headless Chrome and open a visible browser only when you are needed.
 - 2026-12-30 Herdr tabs name their agent and task; agents sort by activity and prefix U shows recent ones.
 - 2026-12-29 Base shares Herdr, Herdr Ask and Zellij with every Mac. Zellij uses the Rex keys; both use Neon Arcade Blue.
-- 2026-12-23 Codex syntax highlighting and the two-row usage footer match the Neon Arcade Blue editor theme.
 
 ## Not verified
-- Google sign-in in agent-driven Safari, and headless browsing on any other personal Mac
 - Zellij's Cmd shortcuts in Ghostty and its Mac app
 - A sandboxed build that can fetch missing dependencies without broader permissions
-- The status board on a phone and in the light theme
+- Google sign-in in agent-driven Safari; the status board on a phone and in the light theme
 - Live builder preferences, provider failover and Neon as a builder
 - Work Mac: routing changes, Beads removal, shared memory, Herdr, Zellij, and Copilot CLI access, models and effort
