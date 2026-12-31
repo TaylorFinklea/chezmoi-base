@@ -144,9 +144,12 @@ does not qualify.
 
 ## Browser testing on personal projects
 
-- When a task needs a browser, default to the `safari-mcp` MCP server. Use `chrome-devtools` for Chrome-specific or cross-browser checks. Do not run both by default. An explicit browser request from the user wins. If the chosen server is unavailable or unsuitable, existing fallbacks still apply.
-- Work in an isolated automation session and leave personal tabs alone. Give each mutable session one owner at a time.
-- Do not assume a session is signed in or has account access. The user handles login and MFA.
+- Choose the browser yourself instead of asking. An explicit browser request from the user wins. A plain request for Chrome means headless unless they want to watch or take part.
+- Default to the `chrome-devtools` MCP server. It runs headless, so it opens no window and never takes focus. If no `chrome-devtools-visible` server is available, that setup is missing here and `chrome-devtools` opens a window, so treat it as visible. To show the user something, use a screenshot without private data instead of opening a window.
+- Use a visible browser only when the user needs to watch or take part, such as signing in, or when headless cannot do the job. Prefer `safari-mcp`, especially for Google sign-in, and use it for Safari-specific checks. Use `chrome-devtools-visible` when it must be Chrome. Both can take focus from the user, so finish what you can headless first, say you are opening a window before you do, and close it when done.
+- Run other browser tools headless on the same terms, even where a skill suggests a headed mode. If the chosen server is unavailable or unsuitable, existing fallbacks still apply.
+- Work in an isolated automation session and leave personal tabs alone. Give each mutable session one owner at a time. Agents sharing a Chrome server each open their own page with a unique `isolatedContext` and use only its `pageId`.
+- Browsers do not share sign-ins, so finish signed-in work in the browser where the user signed in. Do not assume a session is signed in or has account access. The user handles login and MFA.
 
 ## Conductor
 
