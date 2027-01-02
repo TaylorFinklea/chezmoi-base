@@ -1,6 +1,15 @@
 # Local data
 
-## Normal daily composition
+## First boot
+
+Use the matching overlay README and the [base overview](../README.md). Keep automatic sync off during recovery. Check each existing checkout with `git status -sb` before pulling. A restored checkout may have unpublished commits or local edits. Keep those intact until reviewed.
+
+- Use Git and SSH access for the private overlay. Install Homebrew, chezmoi and uv. The checked-in Skill runner uses uv with Python 3.11 or newer and PyYAML. A first run may need network access.
+- In Keychain Access, create or restore a generic password item with service `git-user-email`, account equal to the local macOS short username and the desired Git email as its value. The Git configuration template reads that item while rendering. A successful ownership check alone does not prove rendering works.
+- Create `~/.config/chezmoi-compose` if absent. Use the two files for the selected role below. Check existing files before editing. Keep credentials out of TOML, shell arguments and Git.
+- Do not copy another machine’s state database or Skill ledger. Let the runner establish local state. Review a restored home as an existing installation, including any files that apps rewrote.
+
+## Local files
 
 Local composition TOML and persistent state live outside every source repository:
 
@@ -23,21 +32,23 @@ With no environment overrides, `chezmoi-compose preflight`, `diff`, and `verify`
 
 The TOML files are local composition inputs. The XDG state files are operational state, not managed configuration or targets written by chezmoi. Do not add either to a source repository. The runner's read-only commands (`preflight`, `diff`, `verify`) never write managed targets to `HOME`; `sync` and `apply` are the only writer subcommands.
 
-Initial TOML contains only these exact files. On a personal Mac, `base.toml` is:
+On a personal Mac use `base.toml` and `personal.toml`. On a work Mac use `base.toml` and `work.toml`.
+
+Personal `base.toml`
 
 ```toml
 [data]
 machine_role = "personal"
 ```
 
-On a work Mac, `base.toml` is:
+Work `base.toml`
 
 ```toml
 [data]
 machine_role = "work"
 ```
 
-`personal.toml`:
+`personal.toml`
 
 ```toml
 [data]
@@ -45,7 +56,7 @@ ai_profile = "personal"
 machine_role = "personal"
 ```
 
-`work.toml`:
+`work.toml`
 
 ```toml
 [data]
@@ -53,64 +64,23 @@ ai_profile = "work"
 machine_role = "work"
 ```
 
-## Sync automation
+## Verify before writing
 
-`chezmoi-sync` (shim at `~/.local/bin/chezmoi-sync`) runs
-`chezmoi-compose sync` for the machine's role: ff-only pull, preflight,
-auto-apply clean drift, and per-file decisions for real conflicts
-(non-interactive runs leave conflicts untouched, exit 2, and post a
-notification). Log: `~/.local/state/chezmoi-compose/sync.log`.
+Start with the [role-specific commands](../README.md#start-on-a-replacement-mac). A nonzero diff can signal pending Skill changes. Inspect the output for errors and stop if configuration, credentials or sources are missing. Keep the diff private. Neither preflight nor diff activates files.
 
-Activate the daily launchd schedule once per machine:
+To check ownership without using live state or writing managed files, set temporary paths for one command. This still reads the selected local TOML files. Use `work` instead of `personal` for the work catalog check.
 
 ```sh
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.chezmoi-compose.sync.plist
+scratch=$(mktemp -d)
+mkdir "$scratch/home"
+CHEZMOI_DESTINATION="$scratch/home" CHEZMOI_STATE_ROOT="$scratch/state" \
+  "$HOME/git/chezmoi-base/scripts/chezmoi-compose" preflight personal
 ```
 
-## Isolated validation with direct applies
+For the first live sync, review the files and scripts with the owner. Base includes Homebrew installation or upgrade of Herdr components and a Claude desktop shortcut hook. A temporary destination alone cannot isolate every script. Do not run installation hooks as a recovery test.
 
-Use direct applies only to validate a composition against temporary paths. Create both the destination and state root with `mktemp -d`; pass them as `CHEZMOI_DESTINATION` and `CHEZMOI_STATE_ROOT` to every runner command. Each direct apply must name its own temporary `--persistent-state` file. The recipes fail fast and use an `EXIT` trap to remove both temporary directories after success or failure. Never substitute `HOME` for the temporary destination.
+The owner can authorize one interactive `scripts/chezmoi-compose sync personal` or `scripts/chezmoi-compose sync work` from the base checkout after reviewing the selected role. A sync may pull newer source before writing. Use the explicit role, particularly when both overlays exist. Stop for conflicts. Recheck the composed diff and run `verify` for the same role afterward.
 
-### Personal: base + personal overlay
+## Later maintenance
 
-```bash
-(
-  set -eu
-  personal_destination="$(mktemp -d)"
-  personal_state=
-  cleanup_personal_validation() {
-    rm -rf "$personal_destination" "${personal_state:-}"
-  }
-  trap cleanup_personal_validation EXIT
-  personal_state="$(mktemp -d)"
-
-  CHEZMOI_DESTINATION="$personal_destination" CHEZMOI_STATE_ROOT="$personal_state" "$HOME/git/chezmoi-base/scripts/chezmoi-compose" preflight personal
-  CHEZMOI_DESTINATION="$personal_destination" CHEZMOI_STATE_ROOT="$personal_state" "$HOME/git/chezmoi-base/scripts/chezmoi-compose" diff personal
-  chezmoi --source "$HOME/git/chezmoi-base" --config "$HOME/.config/chezmoi-compose/base.toml" --persistent-state "$personal_state/base.boltdb" --destination "$personal_destination" apply
-  chezmoi --source "$HOME/git/chezmoi-personal" --config "$HOME/.config/chezmoi-compose/personal.toml" --persistent-state "$personal_state/personal.boltdb" --destination "$personal_destination" apply
-  CHEZMOI_DESTINATION="$personal_destination" CHEZMOI_STATE_ROOT="$personal_state" "$HOME/git/chezmoi-base/scripts/chezmoi-compose" verify personal
-)
-```
-
-### Work: base + work overlay
-
-```bash
-(
-  set -eu
-  work_destination="$(mktemp -d)"
-  work_state=
-  cleanup_work_validation() {
-    rm -rf "$work_destination" "${work_state:-}"
-  }
-  trap cleanup_work_validation EXIT
-  work_state="$(mktemp -d)"
-
-  CHEZMOI_DESTINATION="$work_destination" CHEZMOI_STATE_ROOT="$work_state" "$HOME/git/chezmoi-base/scripts/chezmoi-compose" preflight work
-  CHEZMOI_DESTINATION="$work_destination" CHEZMOI_STATE_ROOT="$work_state" "$HOME/git/chezmoi-base/scripts/chezmoi-compose" diff work
-  chezmoi --source "$HOME/git/chezmoi-base" --config "$HOME/.config/chezmoi-compose/base.toml" --persistent-state "$work_state/base.boltdb" --destination "$work_destination" apply
-  chezmoi --source "$HOME/git/chezmoi-work" --config "$HOME/.config/chezmoi-compose/work.toml" --persistent-state "$work_state/work.boltdb" --destination "$work_destination" apply
-  CHEZMOI_DESTINATION="$work_destination" CHEZMOI_STATE_ROOT="$work_state" "$HOME/git/chezmoi-base/scripts/chezmoi-compose" verify work
-)
-```
-
-These direct applies may write managed targets only to their temporary destinations. The `EXIT` trap removes both temporary directories after validation, including when a command fails. Neither this validation mode nor normal daily composition permits a managed target write to `HOME`; a later human-reviewed, targeted apply is required after source ownership is established.
+The installed `~/.local/bin/chezmoi-sync` shim calls the same sync runner. The daily launch agent is separate from first setup. Leave it inactive unless scheduled sync is wanted and approved. Its log is `~/.local/state/chezmoi-compose/sync.log`. Unattended conflicts remain pending and produce a notification and exit code 2. Inspect them interactively with the owner.

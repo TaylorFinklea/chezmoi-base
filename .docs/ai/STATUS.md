@@ -1,60 +1,51 @@
 # chezmoi-base status
-As of 2026-12-31
+As of 2027-01-01
+
+## Mac setup
+### [done] Restore the shared configuration
+- Pair base with one overlay and follow the README for local setup
+- Verify both sources and the Skill catalog before the first interactive sync
+> Fresh source checks passed. Live activation needs separate approval.
+### [next] Check the replacement Mac
+- Confirm Git identity, shell, editor keys, hooks and Skill discovery after setup
 
 ## Agent workflow
-### [done] STATUS.md and tk standard
-- One STATUS.md per project replaces current-state and roadmap
-- tk replaces Beads for work with dependencies
-- Harness Deck 0.2.19 shows a status board per project
-> Live on this Mac; 31 projects have a board
-### [now] Finish the migration
-- Nine repos hold uncommitted changes on feature branches or behind remotes
-- Harness Deck's own old status documents
-- An edit hook that runs the status check automatically
-### [now] Your requests in GitHub Issues
-- Trial on hearthops until December 28
-- Issues hold your requests, ideas and decisions; the board and tk stay as they are
-- Agents write issues only in private repos, for work you approved
-> Three hearthops items moved out of tk; a private GitHub project lists them
-### [now] Retire Beads
-- Everything archived locally and restore-tested; old backlogs closed for good
-- This Mac: bd and dolt uninstalled, local Beads data removed, new agent rule live
-- GitHub: Beads files gone from main branches but two PRs; old backlogs archived
-### [done] Shared memory for every harness
-- One MEMORY.md per machine and one per project, read by every harness
-- Agents keep them current as a best effort; built-in memory stays on
+### [done] Project boards, task tracking and memory
+- STATUS.md holds the roadmap and tk tracks dependent work
+- Machine notes stay local and project notes travel with each checkout
+- Beads is retired and old backlogs are closed
+### [now] Cross-project migration follow-up
+- Recheck remaining boards, status checks and archive cleanup before resuming
+- Prior project counts and open reviews have not been reconfirmed
+- The December GitHub Issues trial needs a decision before wider use
 ### [now] Acceptance review trial
-- A codeless check of features and designs against your words, on personal Macs through January 31
+- Check browser features and designs against the original request
+- Review the trial by January 31 or after ten reviews
 ### [done] Codex and Claude Code leadership
-- Personal Macs can use Codex or Claude Code, with Sol or Fable by request
-- On work Macs Codex leads and Copilot CLI runs approved Claude assignments
-- Offload mechanical work when it saves at least half the lead context
-- One peer challenges large plans and checks changes against the original request
-- Personal leads can balance builds or assign them to their own or the other family
-- Managed OMP integrations retired in both overlays
-> Personal routing verified in rendered instructions. Work Mac activation is pending.
+- Shared routing supports local leads and independent reviews
+- Personal browser checks start headless and use visible windows when needed
+- Work uses the work profile and approved providers
 
-## Editors
-### [done] Neovim Python setup
-- Basedpyright, debugging and diagnostics in Insert mode
-### [done] Shared Zed keybindings and Ruff defaults
-### [now] Zellij trial with the Rex keys and attention inbox
+## Editors and terminals
+### [done] Neovim, Zed and Herdr
+- Python diagnostics, Insert mode cursor and editor navigation
+- Shared theme, Herdr agent titles, activity sorting and attention controls
+### [now] Zellij trial
+- Check the Rex-style shortcuts and attention inbox alongside Rex and Herdr
 
 ## Needs you
-- Try Zellij beside Rex and Herdr, then keep or drop it
-- Merge the two open PRs that remove Beads files
-- Turn on the project's auto-add rule for hearthops issues
-- Read simmersmith's new reference notes before that branch is pushed
-- Install tk and Harness Deck 0.2.19 on the work Mac, then run the first sync there interactively to accept Herdr
+- Decide whether to keep Zellij after trying the shortcuts
+- Review the first sync on the replacement Mac before any live changes
 
 ## Recently delivered
-- 2026-12-31 Agents here test in headless Chrome and open a visible browser only when you are needed.
-- 2026-12-30 Herdr tabs name their agent and task; agents sort by activity and prefix U shows recent ones.
-- 2026-12-29 Base shares Herdr, Herdr Ask and Zellij with every Mac. Zellij uses the Rex keys; both use Neon Arcade Blue.
+- 2027-01-01 The setup guide covers local inputs, safe previews and first sync.
+- 2026-12-31 Browser checks default to headless Chrome on personal Macs.
+- 2026-12-30 Herdr tabs show the agent and task. Prefix U shows recent activity.
+- 2026-12-30 Zed gained Vim navigation and Neovim signals Insert mode.
+- 2026-12-29 Base shares Herdr, Herdr Ask and Zellij across profiles.
 
 ## Not verified
-- Zellij's Cmd shortcuts in Ghostty and its Mac app
-- A sandboxed build that can fetch missing dependencies without broader permissions
-- Google sign-in in agent-driven Safari; the status board on a phone and in the light theme
-- Live builder preferences, provider failover and Neon as a builder
-- Work Mac: routing changes, Beads removal, shared memory, Herdr, Zellij, and Copilot CLI access, models and effort
+- First sync on a replacement Mac and work-only Skill sources
+- Zellij shortcuts in Ghostty and the Mac app
+- Provider fallback, live work routing and browser sign-in
+- Cross-project migration counts and remaining external reviews
