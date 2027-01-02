@@ -444,5 +444,18 @@ class CodexReviewPolicyTests(unittest.TestCase):
                 self.assertEqual(text.count(bullet), 1)
                 self.assertEqual(text.count("- Memory: "), 1)
 
+    def test_private_cloud_folder_by_machine(self):
+        icloud = "`~/Library/Mobile Documents/com~apple~CloudDocs/Agents/<project>/`"
+        onedrive = "`~/Library/CloudStorage/OneDrive-<company>/Agents/<project>/`"
+        for role, heading, path, other in (
+            ("personal", "## Private files in iCloud Drive\n", icloud, "OneDrive"),
+            ("work", "## Private files in OneDrive\n", onedrive, "iCloud"),
+        ):
+            with self.subTest(role=role):
+                rendered = self.render(role, CODEX)
+                self.assertEqual(rendered.count(heading), 1)
+                self.assertEqual(rendered.count(path), 1)
+                self.assertNotIn(other, rendered)
+
 if __name__ == "__main__":
     unittest.main()

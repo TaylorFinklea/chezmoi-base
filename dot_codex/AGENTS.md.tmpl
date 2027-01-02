@@ -151,9 +151,20 @@ does not qualify.
 - Work in an isolated automation session and leave personal tabs alone. Give each mutable session one owner at a time. Agents sharing a Chrome server each open their own page with a unique `isolatedContext` and use only its `pageId`.
 - Browsers do not share sign-ins, so finish signed-in work in the browser where the user signed in. Do not assume a session is signed in or has account access. The user handles login and MFA.
 
+## Private files in iCloud Drive
+
+- When private files belong in iCloud Drive, save them in `~/Library/Mobile Documents/com~apple~CloudDocs/Agents/<project>/`, never at the top level. If the `com~apple~CloudDocs` folder is missing, ask instead of creating it. Use the repository name, or `general` if there is none. Put one-time copies in a dated folder, such as `2027-01-01-recovery/`. Use another location only if the user or a skill names it.
+- Leave out credentials and work content. Ask before replacing or deleting anything there, because changes sync to every device. Tell the user the full path.
+
 ## Conductor
 
 In `~/Conductor`, or when the user asks for Conductor mode, use the `conductor` skill to coordinate local project leads. Leave implementation and review routing to those leads. Outside this mode, ordinary project work is unchanged.
+
+{{ else -}}
+## Private files in OneDrive
+
+- When private files belong in OneDrive, save them in `~/Library/CloudStorage/OneDrive-<company>/Agents/<project>/`, never at the top level. Use the work account's own folder, not a shared library or a personal account. If it is missing or unclear, ask. Use the repository name, or `general` if there is none. Put one-time copies in a dated folder, such as `2027-01-01-recovery/`. Use another location only if the user or a skill names it.
+- Leave out credentials and personal content. Ask before replacing or deleting anything there, because changes sync to every device. Tell the user the full path.
 
 {{ end -}}
 ## Communication

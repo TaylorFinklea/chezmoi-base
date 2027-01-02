@@ -38,14 +38,15 @@ As of 2027-01-01
 - Review the first sync on the replacement Mac before any live changes
 
 ## Recently delivered
+- 2027-01-01 Agents have one private folder in iCloud Drive, or OneDrive at work.
 - 2027-01-01 The setup guide covers local inputs, safe previews and first sync.
 - 2026-12-31 Browser checks default to headless Chrome on personal Macs.
 - 2026-12-30 Herdr tabs show the agent and task. Prefix U shows recent activity.
 - 2026-12-30 Zed gained Vim navigation and Neovim signals Insert mode.
-- 2026-12-29 Base shares Herdr, Herdr Ask and Zellij across profiles.
 
 ## Not verified
 - First sync on a replacement Mac and work-only Skill sources
+- The OneDrive folder rule on a work Mac
 - Zellij shortcuts in Ghostty and the Mac app
 - Provider fallback, live work routing and browser sign-in
 - Cross-project migration counts and remaining external reviews
