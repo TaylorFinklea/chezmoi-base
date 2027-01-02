@@ -1,6 +1,7 @@
 import contextlib
 import importlib.util
 import io
+import os
 import subprocess
 import sys
 import tempfile
@@ -27,6 +28,22 @@ def load_scanner():
 
 
 SCANNER = load_scanner()
+
+
+def setUpModule():
+    # The user's own Git settings, such as a global ignore for .tickets/, must
+    # not change results. The scanner drops GIT_* overrides for some calls, so
+    # an empty home is needed as well.
+    home = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(home.cleanup)
+    isolated = mock.patch.dict(os.environ, {
+        "HOME": home.name,
+        "XDG_CONFIG_HOME": home.name,
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_NOSYSTEM": "1",
+    })
+    isolated.start()
+    unittest.addModuleCleanup(isolated.stop)
 
 
 def https_url(value):
